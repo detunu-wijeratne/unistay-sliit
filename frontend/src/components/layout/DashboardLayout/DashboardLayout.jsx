@@ -74,9 +74,13 @@ export default function DashboardLayout({ children, navItems, accentColor = 'blu
         {/* User card in sidebar */}
         <div className="p-4 border-t border-slate-100">
           <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 mb-3">
-            <div className={`w-9 h-9 rounded-full ${colors.active} flex items-center justify-center text-white font-bold text-sm`}>
-              {user?.firstName?.[0]}{user?.lastName?.[0]}
-            </div>
+            {user?.avatar ? (
+              <img src={user.avatar} className="w-9 h-9 rounded-full object-cover" alt="avatar"/>
+            ) : (
+              <div className={`w-9 h-9 rounded-full ${colors.active} flex items-center justify-center text-white font-bold text-sm`}>
+                {user?.firstName?.[0]}{user?.lastName?.[0]}
+              </div>
+            )}
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-slate-900 truncate">{user?.firstName} {user?.lastName}</p>
               <p className="text-xs text-slate-500 truncate capitalize">{user?.role?.replace('_', ' ')}</p>
