@@ -7,4 +7,6 @@ export const navItems = [
   { to: '/facility/reports',   label: 'Reports',     icon: TrendingUp },
   { to: '/facility/messages',  label: 'Messages',    icon: MessageSquare },
   { to: '/facility/settings',  label: 'Settings',    icon: Settings },
+  
 ];
+
