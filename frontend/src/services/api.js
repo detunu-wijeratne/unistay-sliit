@@ -93,3 +93,16 @@ export const userAPI = {
 };
 
 export default api;
+
+export const staffAPI = {
+  getAll: () => api.get('/staff'),
+  getOne: (id) => api.get(`/staff/${id}`),
+  create: (data) => api.post('/staff', data),
+  update: (id, data) => api.put(`/staff/${id}`, data),
+  delete: (id) => api.delete(`/staff/${id}`),
+};
+
+export const mealCommentAPI = {
+  add: (mealId, data) => api.post(`/meals/plans/${mealId}/comments`, data),
+  get: (mealId) => api.get(`/meals/plans/${mealId}/comments`),
+};
