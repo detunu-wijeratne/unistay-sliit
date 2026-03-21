@@ -1,23 +1,23 @@
 import './FacilityRequests.css';
 import { useState, useEffect } from 'react';
-import { Wrench, SprayCan, ShirtIcon, X, MapPin, Clock, UserCheck, MessageCircle } from 'lucide-react';
+import { Wrench, SprayCan, ShirtIcon, X, Clock, UserCheck } from 'lucide-react';
 import DashboardLayout from 'components/layout/DashboardLayout/DashboardLayout';
 import { navItems } from '../facilityNav';
-import { serviceAPI } from 'services/api';
+import { serviceAPI, staffAPI } from 'services/api';
 import toast from 'react-hot-toast';
 
 const accentStyle = { background: 'linear-gradient(135deg,#0f766e,#0d9488)' };
 const typeIcon  = { maintenance: <Wrench className="w-4 h-4" />, cleaning: <SprayCan className="w-4 h-4" />, laundry: <ShirtIcon className="w-4 h-4" /> };
 const typeColor = { maintenance: 'bg-orange-50 text-orange-600', cleaning: 'bg-blue-50 text-blue-600', laundry: 'bg-purple-50 text-purple-600' };
-const priorityBadge = { high: 'badge-red', normal: 'badge-orange', low: 'badge-green' };
-const statusBadge   = { pending: 'badge-blue', in_progress: 'badge-orange', completed: 'badge-green', cancelled: 'badge-red' };
-const staff = ['Nimal Perera (Plumber)', 'Sarah (Cleaner)', 'Team A (General)', 'Mike (Electrician)', 'Raju (Multi-skill)'];
+const priorityBadge = { high: 'badge-red', urgent: 'badge-red', normal: 'badge-orange', medium: 'badge-orange', low: 'badge-green' };
+const statusBadge   = { pending: 'badge-blue', in_progress: 'badge-orange', assigned: 'badge-orange', completed: 'badge-green', cancelled: 'badge-red' };
 
 export default function FacilityRequests() {
-  const [requests, setRequests] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all');
-  const [drawer, setDrawer] = useState(null);
+  const [requests, setRequests]   = useState([]);
+  const [staffList, setStaffList] = useState([]);
+  const [loading, setLoading]     = useState(true);
+  const [filter, setFilter]       = useState('all');
+  const [drawer, setDrawer]       = useState(null);
   const [assignStaff, setAssignStaff] = useState('');
 
   useEffect(() => {
@@ -25,6 +25,9 @@ export default function FacilityRequests() {
       .then(r => setRequests(r.data.data))
       .catch(() => toast.error('Failed to load requests'))
       .finally(() => setLoading(false));
+    staffAPI.getAll()
+      .then(r => setStaffList((r.data.data || []).filter(s => s.status === 'active')))
+      .catch(() => {});
   }, []);
 
   const filtered = filter === 'all' ? requests : requests.filter(r => r.status === filter);
@@ -41,8 +44,10 @@ export default function FacilityRequests() {
 
   const handleAssign = () => {
     if (!assignStaff) { toast.error('Select a staff member'); return; }
+    const member = staffList.find(s => s._id === assignStaff);
+    const name = member ? `${member.firstName} ${member.lastName}` : 'staff';
     updateStatus(drawer._id, 'in_progress', { assignedStaff: assignStaff });
-    toast.success(`Assigned to ${assignStaff}`);
+    toast.success(`Assigned to ${name}`);
   };
 
   return (
@@ -54,7 +59,8 @@ export default function FacilityRequests() {
         </div>
         <div className="flex gap-2 bg-white/60 p-1.5 rounded-xl border border-slate-200">
           {['all', 'pending', 'in_progress', 'completed'].map(f => (
-            <button key={f} onClick={() => setFilter(f)} className={`px-4 py-1.5 text-xs font-bold rounded-lg capitalize transition ${filter === f ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-teal-50'}`}
+            <button key={f} onClick={() => setFilter(f)}
+              className={`px-4 py-1.5 text-xs font-bold rounded-lg capitalize transition ${filter === f ? 'text-white shadow-sm' : 'text-slate-600 hover:bg-teal-50'}`}
               style={filter === f ? accentStyle : {}}>
               {f.replace('_', ' ')}
             </button>
@@ -75,7 +81,7 @@ export default function FacilityRequests() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.map(r => (
-                  <tr key={r._id} className={`hover:bg-white/50 transition ${r.priority === 'high' && r.status === 'pending' ? 'bg-red-50/30' : ''} ${r.status === 'completed' ? 'opacity-70' : ''}`}>
+                  <tr key={r._id} className={`hover:bg-white/50 transition ${(r.priority === 'high' || r.priority === 'urgent') && r.status === 'pending' ? 'bg-red-50/30' : ''} ${r.status === 'completed' ? 'opacity-70' : ''}`}>
                     <td className="px-6 py-4 font-mono text-slate-500 text-xs">#{r._id?.slice(-6)}</td>
                     <td className="px-6 py-4">
                       <div>
@@ -93,13 +99,16 @@ export default function FacilityRequests() {
                     <td className="px-6 py-4 text-xs text-slate-500">{new Date(r.createdAt).toLocaleDateString()}</td>
                     <td className="px-6 py-4 text-right">
                       {r.status === 'pending' ? (
-                        <button onClick={() => { setDrawer(r); setAssignStaff(''); }} className="px-3 py-1.5 text-white rounded-lg text-xs font-bold shadow-sm transition hover:opacity-90" style={accentStyle}>
+                        <button onClick={() => { setDrawer(r); setAssignStaff(''); }}
+                          className="px-3 py-1.5 text-white rounded-lg text-xs font-bold shadow-sm transition hover:opacity-90" style={accentStyle}>
                           Assign Staff
                         </button>
-                      ) : r.status === 'in_progress' ? (
-                        <button onClick={() => updateStatus(r._id, 'completed')} className="text-xs font-bold text-teal-700 hover:underline">Mark Complete</button>
+                      ) : r.status === 'in_progress' || r.status === 'assigned' ? (
+                        <button onClick={() => updateStatus(r._id, 'completed')}
+                          className="text-xs font-bold text-teal-700 hover:underline">Mark Complete</button>
                       ) : (
-                        <button onClick={() => setDrawer(r)} className="text-xs font-bold text-slate-400 hover:text-slate-600">View</button>
+                        <button onClick={() => setDrawer(r)}
+                          className="text-xs font-bold text-slate-400 hover:text-slate-600">View</button>
                       )}
                     </td>
                   </tr>
@@ -107,7 +116,9 @@ export default function FacilityRequests() {
               </tbody>
             </table>
           )}
-          {!loading && filtered.length === 0 && <p className="text-center py-12 text-slate-400 font-semibold">No requests found</p>}
+          {!loading && filtered.length === 0 && (
+            <p className="text-center py-12 text-slate-400 font-semibold">No requests found</p>
+          )}
         </div>
       </div>
 
@@ -125,7 +136,9 @@ export default function FacilityRequests() {
                   <span className={`badge ${priorityBadge[drawer.priority] || 'badge-orange'}`}>{drawer.priority} priority</span>
                 </div>
               </div>
-              <button onClick={() => setDrawer(null)} className="p-2 hover:bg-white rounded-full text-slate-500"><X className="w-5 h-5" /></button>
+              <button onClick={() => setDrawer(null)} className="p-2 hover:bg-white rounded-full text-slate-500">
+                <X className="w-5 h-5" />
+              </button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
@@ -142,7 +155,9 @@ export default function FacilityRequests() {
               {drawer.description && (
                 <div>
                   <h5 className="text-xs font-bold text-slate-400 uppercase mb-2">Description</h5>
-                  <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100 leading-relaxed">"{drawer.description}"</p>
+                  <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100 leading-relaxed">
+                    "{drawer.description}"
+                  </p>
                 </div>
               )}
 
@@ -165,10 +180,18 @@ export default function FacilityRequests() {
               {drawer.status === 'pending' && (
                 <div>
                   <label className="input-label">Assign To</label>
-                  <select className="input-field" value={assignStaff} onChange={e => setAssignStaff(e.target.value)}>
-                    <option value="">Select staff member...</option>
-                    {staff.map(s => <option key={s}>{s}</option>)}
-                  </select>
+                  {staffList.length === 0 ? (
+                    <p className="text-sm text-slate-400 mt-1">No active staff members. Add staff in Settings first.</p>
+                  ) : (
+                    <select className="input-field" value={assignStaff} onChange={e => setAssignStaff(e.target.value)}>
+                      <option value="">Select staff member...</option>
+                      {staffList.map(s => (
+                        <option key={s._id} value={s._id}>
+                          {s.firstName} {s.lastName} ({s.role})
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
               )}
             </div>
@@ -176,16 +199,27 @@ export default function FacilityRequests() {
             <div className="p-6 border-t border-slate-100 bg-slate-50 space-y-3">
               {drawer.status === 'pending' ? (
                 <>
-                  <button onClick={handleAssign} className="w-full py-3 text-white rounded-xl font-bold shadow-md flex items-center justify-center gap-2 hover:opacity-90 transition" style={accentStyle}>
+                  <button onClick={handleAssign}
+                    className="w-full py-3 text-white rounded-xl font-bold shadow-md flex items-center justify-center gap-2 hover:opacity-90 transition"
+                    style={accentStyle}>
                     <UserCheck className="w-4 h-4" /> Assign & Start
                   </button>
                   <div className="grid grid-cols-2 gap-3">
-                    <button onClick={() => setDrawer(null)} className="py-2.5 bg-white border border-slate-200 text-slate-600 font-bold rounded-lg text-sm hover:bg-slate-100">Close</button>
-                    <button onClick={() => updateStatus(drawer._id, 'cancelled')} className="py-2.5 bg-white border border-red-200 text-red-600 font-bold rounded-lg text-sm hover:bg-red-50">Cancel</button>
+                    <button onClick={() => setDrawer(null)}
+                      className="py-2.5 bg-white border border-slate-200 text-slate-600 font-bold rounded-lg text-sm hover:bg-slate-100">
+                      Close
+                    </button>
+                    <button onClick={() => updateStatus(drawer._id, 'cancelled')}
+                      className="py-2.5 bg-white border border-red-200 text-red-600 font-bold rounded-lg text-sm hover:bg-red-50">
+                      Cancel
+                    </button>
                   </div>
                 </>
               ) : (
-                <button onClick={() => setDrawer(null)} className="w-full py-3 text-white rounded-xl font-bold" style={accentStyle}>Close</button>
+                <button onClick={() => setDrawer(null)}
+                  className="w-full py-3 text-white rounded-xl font-bold" style={accentStyle}>
+                  Close
+                </button>
               )}
             </div>
           </aside>
