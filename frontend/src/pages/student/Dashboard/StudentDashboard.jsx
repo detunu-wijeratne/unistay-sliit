@@ -50,7 +50,7 @@ export default function StudentDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Current Booking */}
         <div className="lg:col-span-2 glass-panel p-6">
-          <h3 className="font-bold text-lg text-slate-900 mb-5">Current Accommodation</h3>
+          <h3 className="font-bold text-lg text-slate-900 mb-5">Current Accommodations</h3>
           <div className="flex gap-4">
             <img src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=300" className="w-32 h-28 object-cover rounded-xl" alt="Room" />
             <div className="flex-1">

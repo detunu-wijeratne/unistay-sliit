@@ -120,7 +120,7 @@ export default function StudentSettings() {
               <div className="flex justify-between items-start mb-6">
                 <div>
                   <h3 className="text-xl font-bold text-slate-800">Public Profile</h3>
-                  <p className="text-sm text-slate-500">Manage your personal information.</p>
+                  <p className="text-sm text-slate-500">Manage your personal informations.</p>
                 </div>
                 <button onClick={() => setEditing(!editing)} className="text-sm text-blue-600 font-bold border border-blue-200 bg-white px-4 py-2 rounded-lg hover:bg-blue-50 transition">
                   {editing ? 'Cancel' : 'Edit Profile'}
