@@ -55,7 +55,9 @@ export function ContactUs() {
       </section>
       <Footer />
     </div>
+    
   );
 }
+
 
 export default AboutUs;
