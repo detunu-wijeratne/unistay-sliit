@@ -4,3 +4,4 @@
 .booking-row.pending { border-left: 3px solid #f59e0b; }
 .action-btn { transition: transform 0.1s ease; }
 .action-btn:active { transform: scale(0.95); }
+
