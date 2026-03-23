@@ -573,22 +573,12 @@ export default function FacilitySettings() {
                       </div>
                     </div>
 
-                    {/* Role + Status */}
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="input-label">Role <span className="text-red-500">*</span></label>
-                        <select className="input-field" value={staffFormHook.values.role} onChange={e => staffFormHook.handleChange('role', e.target.value)}>
-                          {ROLES.map(r => <option key={r} value={r} className="capitalize">{r}</option>)}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="input-label">Status</label>
-                        <select className="input-field" value={staffFormHook.values.status} onChange={e => staffFormHook.handleChange('status', e.target.value)}>
-                          <option value="active">Active</option>
-                          <option value="on_leave">On Leave</option>
-                          <option value="inactive">Inactive</option>
-                        </select>
-                      </div>
+                    {/* Role */}
+                    <div>
+                      <label className="input-label">Role <span className="text-red-500">*</span></label>
+                      <select className="input-field" value={staffFormHook.values.role} onChange={e => staffFormHook.handleChange('role', e.target.value)}>
+                        {ROLES.map(r => <option key={r} value={r} className="capitalize">{r}</option>)}
+                      </select>
                     </div>
 
                     {/* Join Date */}
