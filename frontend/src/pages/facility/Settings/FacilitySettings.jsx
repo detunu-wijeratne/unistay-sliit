@@ -720,17 +720,53 @@ export default function FacilitySettings() {
               {/* View member detail */}
               {viewMember && (
                 <div className="mb-6 p-6 bg-teal-50 rounded-xl border border-teal-100">
-                  <div className="flex justify-between items-center mb-3">
-                    <h4 className="font-bold text-slate-800">{viewMember.firstName} {viewMember.lastName}</h4>
-                    <button onClick={() => setViewMember(null)} className="text-slate-400"><X className="w-5 h-5"/></button>
+                  <div className="flex justify-between items-center mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0" style={accentStyle}>
+                        {viewMember.firstName?.[0]}{viewMember.lastName?.[0]}
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-slate-800">{viewMember.firstName} {viewMember.lastName}</h4>
+                        <p className="text-xs text-slate-500 capitalize">{viewMember.role}</p>
+                      </div>
+                    </div>
+                    <button onClick={() => setViewMember(null)} className="text-slate-400 hover:text-slate-600"><X className="w-5 h-5"/></button>
                   </div>
+
+                  {/* Status changer */}
+                  <div className="flex items-center gap-2 mb-4 p-3 bg-white rounded-xl border border-slate-200">
+                    <span className="text-xs font-bold text-slate-500 mr-1">Status:</span>
+                    {[
+                      { value: 'active',   label: 'Active',   color: 'bg-green-100 text-green-700 border-green-200 hover:bg-green-200' },
+                      { value: 'on_leave', label: 'On Leave', color: 'bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-200' },
+                      { value: 'inactive', label: 'Inactive', color: 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200' },
+                    ].map(opt => (
+                      <button
+                        key={opt.value}
+                        onClick={async () => {
+                          try {
+                            await staffAPI.update(viewMember._id, { status: opt.value });
+                            setStaff(prev => prev.map(s => s._id === viewMember._id ? { ...s, status: opt.value } : s));
+                            setViewMember(prev => ({ ...prev, status: opt.value }));
+                            toast.success(`Status changed to ${opt.label}`);
+                          } catch { toast.error('Failed to update status'); }
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all
+                          ${viewMember.status === opt.value
+                            ? `${opt.color} ring-2 ring-offset-1 ring-current`
+                            : `${opt.color} opacity-60`}`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     {[
                       {label:'Email',   value: viewMember.email},
                       {label:'Phone',   value: viewMember.phone},
                       {label:'NIC',     value: viewMember.nic},
                       {label:'Role',    value: viewMember.role},
-                      {label:'Status',  value: viewMember.status?.replace('_',' ')},
                       {label:'Joined',  value: viewMember.joinDate ? new Date(viewMember.joinDate).toLocaleDateString() : 'N/A'},
                       {label:'Address', value: viewMember.address || 'Not provided'},
                     ].map(r => (
@@ -747,6 +783,15 @@ export default function FacilitySettings() {
                         </p>
                       </div>
                     )}
+                  </div>
+
+                  {/* Remove from inside view */}
+                  <div className="mt-4 pt-4 border-t border-teal-200">
+                    <button
+                      onClick={() => { removeStaff(viewMember._id, `${viewMember.firstName} ${viewMember.lastName}`); setViewMember(null); }}
+                      className="text-xs text-red-500 hover:text-red-700 font-bold flex items-center gap-1 transition-colors">
+                      <Trash2 className="w-3.5 h-3.5"/> Remove Staff Member
+                    </button>
                   </div>
                 </div>
               )}
@@ -765,11 +810,13 @@ export default function FacilitySettings() {
                       <p className="font-bold text-slate-800">{s.firstName} {s.lastName}</p>
                       <p className="text-xs text-slate-500 capitalize">{s.role}</p>
                     </div>
-                    <span className={`text-xs font-bold px-2 py-1 rounded-full ${s.status==='active'?'bg-green-100 text-green-700':'bg-orange-100 text-orange-700'}`}>
+                    <span className={`text-xs font-bold px-2 py-1 rounded-full ${
+                      s.status === 'active'   ? 'bg-green-100 text-green-700' :
+                      s.status === 'on_leave' ? 'bg-orange-100 text-orange-700' :
+                                                'bg-slate-100 text-slate-600'}`}>
                       {s.status?.replace('_',' ')}
                     </span>
                     <button onClick={() => { setViewMember(s); setShowAddForm(false); }} className="text-xs text-teal-600 hover:underline font-bold">View</button>
-                    <button onClick={() => removeStaff(s._id, `${s.firstName} ${s.lastName}`)} className="text-xs text-red-500 hover:underline font-bold">Remove</button>
                   </div>
                 ))}
               </div>
