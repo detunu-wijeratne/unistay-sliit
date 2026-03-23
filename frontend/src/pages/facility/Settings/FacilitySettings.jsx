@@ -266,6 +266,8 @@ export default function FacilitySettings() {
       toast.success(`${staffFormHook.values.firstName} ${staffFormHook.values.lastName} added!`);
       setShowAddForm(false);
       staffFormHook.reset();
+      setECErrors({});
+      setECTouched({});
     } catch (err) { toast.error(err.response?.data?.message || 'Failed to add staff'); }
     finally { setSaving(false); }
   };
@@ -306,6 +308,21 @@ export default function FacilitySettings() {
       ...prev,
       emergencyContact: { ...prev.emergencyContact, [field]: value }
     }));
+
+  // Emergency contact validation state
+  const [ecErrors,  setECErrors]  = useState({});
+  const [ecTouched, setECTouched] = useState({});
+
+  const EC_RULES = {
+    name:     v => v && /\d/.test(v) ? 'Name cannot contain numbers' : '',
+    phone:    v => v && v.replace(/\D/g,'').length > 10 ? 'Max 10 digits allowed' : '',
+    relation: v => v && /\d/.test(v) ? 'Relation cannot contain numbers' : '',
+  };
+
+  const validateEC = (field, value) => {
+    const msg = EC_RULES[field]?.(value) || '';
+    setECErrors(prev => ({ ...prev, [field]: msg || undefined }));
+  };
 
   // ── Render ─────────────────────────────────────────────────────────────
 
@@ -470,7 +487,7 @@ export default function FacilitySettings() {
                 <div className="mb-6 p-6 bg-slate-50 rounded-xl border border-slate-200">
                   <div className="flex justify-between items-center mb-4">
                     <h4 className="font-bold text-slate-800">New Staff Member</h4>
-                    <button onClick={() => { setShowAddForm(false); staffFormHook.reset(); }} className="text-slate-400 hover:text-slate-600"><X className="w-5 h-5"/></button>
+                    <button onClick={() => { setShowAddForm(false); staffFormHook.reset(); setECErrors({}); setECTouched({}); }} className="text-slate-400 hover:text-slate-600"><X className="w-5 h-5"/></button>
                   </div>
                   <form onSubmit={handleAddStaff} noValidate className="space-y-4">
                     {/* Name row */}
@@ -599,15 +616,77 @@ export default function FacilitySettings() {
                     </div>
 
                     {/* Emergency Contact */}
-                    <div className="p-3 bg-white rounded-xl border border-slate-200">
-                      <p className="text-xs font-bold text-slate-500 mb-2">Emergency Contact <span className="font-normal text-slate-400">(optional)</span></p>
-                      <div className="grid grid-cols-3 gap-2">
-                        <input className="input-field text-sm" placeholder="Name"
-                          value={staffFormHook.values.emergencyContact.name} onChange={e => setEC('name', e.target.value)}/>
-                        <input className="input-field text-sm" placeholder="Phone"
-                          value={staffFormHook.values.emergencyContact.phone} onChange={e => setEC('phone', e.target.value)}/>
-                        <input className="input-field text-sm" placeholder="Relation"
-                          value={staffFormHook.values.emergencyContact.relation} onChange={e => setEC('relation', e.target.value)}/>
+                    <div className="p-4 bg-white rounded-xl border border-slate-200">
+                      <p className="text-xs font-bold text-slate-500 mb-3">
+                        Emergency Contact <span className="font-normal text-slate-400">(optional)</span>
+                      </p>
+                      <div className="grid grid-cols-3 gap-3">
+                        {/* EC Name — no numbers */}
+                        <div>
+                          <label className="input-label text-xs">Name</label>
+                          <input
+                            className={`input-field text-sm ${ecTouched.name && ecErrors.name ? 'border-red-400' : ecTouched.name && !ecErrors.name && staffFormHook.values.emergencyContact.name ? 'border-emerald-400' : ''}`}
+                            placeholder="Jane Doe"
+                            value={staffFormHook.values.emergencyContact.name}
+                            onChange={e => { setEC('name', sanitizeName(e.target.value)); validateEC('name', sanitizeName(e.target.value)); }}
+                            onBlur={() => { setECTouched(p => ({...p, name: true})); validateEC('name', staffFormHook.values.emergencyContact.name); }}
+                          />
+                          {ecTouched.name && ecErrors.name && (
+                            <p className="text-xs text-red-500 mt-1 flex items-center gap-1 animate-fadeIn">
+                              <AlertCircle className="w-3 h-3 flex-shrink-0"/>{ecErrors.name}
+                            </p>
+                          )}
+                          {ecTouched.name && !ecErrors.name && staffFormHook.values.emergencyContact.name && (
+                            <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1 animate-fadeIn">
+                              <CheckCircle2 className="w-3 h-3 flex-shrink-0"/>✓
+                            </p>
+                          )}
+                        </div>
+
+                        {/* EC Phone — digits only, max 10 */}
+                        <div>
+                          <label className="input-label text-xs">Phone <span className="text-slate-400 font-normal">(max 10)</span></label>
+                          <input
+                            className={`input-field text-sm ${ecTouched.phone && ecErrors.phone ? 'border-red-400' : ecTouched.phone && !ecErrors.phone && staffFormHook.values.emergencyContact.phone ? 'border-emerald-400' : ''}`}
+                            placeholder="+94 77 000 0000"
+                            inputMode="tel"
+                            value={staffFormHook.values.emergencyContact.phone}
+                            onChange={e => { const v = sanitizePhone(e.target.value); setEC('phone', v); validateEC('phone', v); }}
+                            onBlur={() => { setECTouched(p => ({...p, phone: true})); validateEC('phone', staffFormHook.values.emergencyContact.phone); }}
+                          />
+                          {ecTouched.phone && ecErrors.phone && (
+                            <p className="text-xs text-red-500 mt-1 flex items-center gap-1 animate-fadeIn">
+                              <AlertCircle className="w-3 h-3 flex-shrink-0"/>{ecErrors.phone}
+                            </p>
+                          )}
+                          {ecTouched.phone && !ecErrors.phone && staffFormHook.values.emergencyContact.phone && (
+                            <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1 animate-fadeIn">
+                              <CheckCircle2 className="w-3 h-3 flex-shrink-0"/>{staffFormHook.values.emergencyContact.phone.replace(/\D/g,'').length}/10
+                            </p>
+                          )}
+                        </div>
+
+                        {/* EC Relation — no numbers */}
+                        <div>
+                          <label className="input-label text-xs">Relation</label>
+                          <input
+                            className={`input-field text-sm ${ecTouched.relation && ecErrors.relation ? 'border-red-400' : ecTouched.relation && !ecErrors.relation && staffFormHook.values.emergencyContact.relation ? 'border-emerald-400' : ''}`}
+                            placeholder="Mother / Brother"
+                            value={staffFormHook.values.emergencyContact.relation}
+                            onChange={e => { setEC('relation', sanitizeName(e.target.value)); validateEC('relation', sanitizeName(e.target.value)); }}
+                            onBlur={() => { setECTouched(p => ({...p, relation: true})); validateEC('relation', staffFormHook.values.emergencyContact.relation); }}
+                          />
+                          {ecTouched.relation && ecErrors.relation && (
+                            <p className="text-xs text-red-500 mt-1 flex items-center gap-1 animate-fadeIn">
+                              <AlertCircle className="w-3 h-3 flex-shrink-0"/>{ecErrors.relation}
+                            </p>
+                          )}
+                          {ecTouched.relation && !ecErrors.relation && staffFormHook.values.emergencyContact.relation && (
+                            <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1 animate-fadeIn">
+                              <CheckCircle2 className="w-3 h-3 flex-shrink-0"/>✓
+                            </p>
+                          )}
+                        </div>
                       </div>
                     </div>
 
@@ -631,7 +710,7 @@ export default function FacilitySettings() {
                         className="flex-1 py-2.5 text-white rounded-lg font-bold text-sm disabled:opacity-60" style={accentStyle}>
                         {saving ? 'Adding...' : 'Add Staff Member'}
                       </button>
-                      <button type="button" onClick={() => { setShowAddForm(false); staffFormHook.reset(); }}
+                      <button type="button" onClick={() => { setShowAddForm(false); staffFormHook.reset(); setECErrors({}); setECTouched({}); }}
                         className="px-5 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-lg text-sm font-bold">Cancel</button>
                     </div>
                   </form>
