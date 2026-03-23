@@ -37,57 +37,54 @@ const seed = async () => {
     // Properties
     const properties = await Property.create([
       {
-        landlord: landlord._id,
+        owner: landlord._id,
         title: 'Maplewood Residence',
         description: 'Modern furnished room near university campus with all amenities included.',
         address: '123 College Ave, CityVille',
         price: 45000,
         type: 'room',
-        gender: 'any',
         maxOccupants: 4,
         amenities: ['WiFi', 'AC', 'Hot Water', 'Laundry'],
         images: ['https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600'],
         isAvailable: true,
-        distanceToUniversity: '800m',
+        distanceToCampus: '800m',
       },
       {
-        landlord: landlord._id,
+        owner: landlord._id,
         title: 'Lakeside Studio',
         description: 'Cozy studio apartment with lake view, perfect for single occupancy.',
         address: '45 Lake Rd, West End',
         price: 30000,
         type: 'studio',
-        gender: 'female',
         maxOccupants: 2,
         amenities: ['WiFi', 'Hot Water', 'Kitchen'],
         images: ['https://images.unsplash.com/photo-1554995207-c18c203602cb?w=600'],
         isAvailable: false,
-        distanceToUniversity: '1.2km',
+        distanceToCampus: '1.2km',
       },
       {
-        landlord: landlord._id,
+        owner: landlord._id,
         title: 'City Center #05',
         description: 'Premium room in the heart of the city, walking distance to campus.',
         address: '9 Central Blvd, Downtown',
         price: 55000,
         type: 'room',
-        gender: 'male',
         maxOccupants: 3,
         amenities: ['WiFi', 'AC', 'Hot Water', 'Security', 'Parking'],
         images: ['https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600'],
         isAvailable: true,
-        distanceToUniversity: '300m',
+        distanceToCampus: '300m',
       },
     ]);
     console.log(`🏠 Created ${properties.length} properties`);
 
     // Meal Plans
     const mealPlans = await MealPlan.create([
-      { provider: mealProvider._id, name: 'Chicken Fried Rice', category: 'Lunch',     price: 380,  description: 'Classic fried rice with chicken and vegetables', isActive: true },
-      { provider: mealProvider._id, name: 'Grilled Chicken Salad', category: 'Lunch', price: 450,  description: 'Fresh salad with grilled chicken breast', isActive: true },
-      { provider: mealProvider._id, name: 'Egg Hopper',          category: 'Breakfast', price: 120, description: 'Traditional Sri Lankan egg hopper', isActive: true },
-      { provider: mealProvider._id, name: 'Creamy Pasta',        category: 'Lunch',    price: 550,  description: 'Creamy white sauce pasta', isActive: true },
-      { provider: mealProvider._id, name: 'Chicken Kottu',       category: 'Dinner',   price: 480,  description: 'Kottu roti with chicken', isActive: true },
+      { provider: mealProvider._id, name: 'Chicken Fried Rice', category: 'lunch',     price: 380,  description: 'Classic fried rice with chicken and vegetables', isActive: true },
+      { provider: mealProvider._id, name: 'Grilled Chicken Salad', category: 'lunch', price: 450,  description: 'Fresh salad with grilled chicken breast', isActive: true },
+      { provider: mealProvider._id, name: 'Egg Hopper',          category: 'breakfast', price: 120, description: 'Traditional Sri Lankan egg hopper', isActive: true },
+      { provider: mealProvider._id, name: 'Creamy Pasta',        category: 'lunch',    price: 550,  description: 'Creamy white sauce pasta', isActive: true },
+      { provider: mealProvider._id, name: 'Chicken Kottu',       category: 'dinner',   price: 480,  description: 'Kottu roti with chicken', isActive: true },
     ]);
     console.log(`🍽️  Created ${mealPlans.length} meal plans`);
 
@@ -113,4 +110,4 @@ const seed = async () => {
   }
 };
 
-seed();
+// seed();
