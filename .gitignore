@@ -4,4 +4,6 @@ build/
 dist/
 *.log
 .vscode/
+.env
+
 Thumbs.db
