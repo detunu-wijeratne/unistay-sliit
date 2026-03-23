@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const dns = require('dns');
 require('dotenv').config();
 
 if (!process.env.MONGO_URI) {
@@ -126,8 +127,27 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-mongoose
-  .connect(process.env.MONGO_URI)
+
+const connectToMongo = async () => {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+    return;
+  } catch (err) {
+    const isSrvDnsError = /querySrv\s+ECONNREFUSED/i.test(err.message || '');
+    if (!isSrvDnsError) throw err;
+
+    const fallbackDnsServers = (process.env.MONGO_DNS_SERVERS || '8.8.8.8,1.1.1.1')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    console.warn('⚠️ MongoDB SRV DNS lookup failed. Retrying with DNS fallback:', fallbackDnsServers.join(', '));
+    dns.setServers(fallbackDnsServers);
+    await mongoose.connect(process.env.MONGO_URI);
+  }
+};
+
+connectToMongo()
   .then(() => {
     console.log('✅ MongoDB connected');
     app.listen(PORT, () => {
