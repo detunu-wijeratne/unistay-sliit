@@ -133,7 +133,7 @@ export default function MealMenu() {
                   <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${item.isActive ? 'left-5' : 'left-0.5'}`} />
                 </button>
                 <div className="flex gap-2">
-                  <button className="p-2 text-slate-400 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 rounded-lg transition">
+                  <button onClick={() => startEdit(item)} className="p-2 text-slate-400 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 rounded-lg transition">
                     <Edit3 className="w-4 h-4" />
                   </button>
                   <button onClick={() => deleteItem(item._id)} className="p-2 text-slate-400 hover:text-red-600 bg-slate-50 hover:bg-red-50 rounded-lg transition">
