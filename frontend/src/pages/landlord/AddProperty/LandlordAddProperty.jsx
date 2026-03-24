@@ -23,8 +23,10 @@ export default function LandlordAddProperty() {
   const [amenities, setAmenities] = useState([]);
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(false);
-
   const [formErrors, setFormErrors] = useState({});
+
+  const DESC_MIN = 50;
+  const DESC_MAX = 1000;
 
   const validateForm = () => {
     const e = {};
@@ -36,8 +38,8 @@ export default function LandlordAddProperty() {
     else if (Number(form.rent) < 1000) e.rent = 'Minimum rent is LKR 1,000';
     if (!form.maxOccupants || Number(form.maxOccupants) < 1) e.maxOccupants = 'Enter max occupancy';
     if (!form.description.trim()) e.description = 'Description is required';
-    else if (form.description.trim().length < 50) e.description = `Too short — ${form.description.trim().length}/50 min characters`;
-    else if (form.description.trim().length > 1000) e.description = 'Max 1000 characters';
+    else if (form.description.trim().length < DESC_MIN) e.description = `Too short — need ${DESC_MIN - form.description.trim().length} more characters`;
+    else if (form.description.trim().length > DESC_MAX) e.description = `Max ${DESC_MAX} characters`;
     return e;
   };
 
@@ -54,6 +56,24 @@ export default function LandlordAddProperty() {
   };
 
   const removeImage = (idx) => setImages(prev => prev.filter((_, i) => i !== idx));
+
+  /* ── Distance handler ── only digits, one dot, optional trailing m / km ── */
+  const handleDistanceChange = (e) => {
+    const raw = e.target.value;
+
+    // Strip every character that isn't a digit, dot, 'k', or 'm'
+    let cleaned = raw.replace(/[^0-9.km]/gi, '');
+
+    // Allow at most one decimal point
+    const parts = cleaned.split('.');
+    if (parts.length > 2) cleaned = parts[0] + '.' + parts.slice(1).join('');
+
+    // Final regex: digits (with optional decimal) followed by optional m / km
+    // e.g.  "1.5km"  "500m"  "2.3"  "800"
+    if (/^\d*\.?\d*(?:km|m)?$/i.test(cleaned) || cleaned === '') {
+      setForm({ ...form, distance: cleaned });
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -82,6 +102,11 @@ export default function LandlordAddProperty() {
     }
   };
 
+  /* ── Derived helpers for the description indicator ── */
+  const descLen      = form.description.trim().length;
+  const descTooShort = descLen > 0 && descLen < DESC_MIN;
+  const charsNeeded  = DESC_MIN - descLen;
+
   return (
     <DashboardLayout navItems={navItems} accentColor="indigo">
       <div className="mb-8">
@@ -90,21 +115,32 @@ export default function LandlordAddProperty() {
       </div>
 
       <form onSubmit={handleSubmit} className="max-w-3xl space-y-8">
+        {/* ── Basic Information ── */}
         <div className="glass-panel p-8">
           <h3 className="text-lg font-bold text-slate-800 mb-6 border-b border-slate-200 pb-3">Basic Information</h3>
           <div className="space-y-5">
             <div>
               <label className="input-label">Property Name</label>
               <input className="input-field" placeholder="e.g. Sunny Side Annex" value={form.name} onChange={e => setForm({...form, name: e.target.value})} required />
+              {formErrors.name && <p className="text-xs text-red-500 mt-1">{formErrors.name}</p>}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
                 <label className="input-label">Address</label>
                 <input className="input-field" placeholder="Street Address" value={form.address} onChange={e => setForm({...form, address: e.target.value})} required />
+                {formErrors.address && <p className="text-xs text-red-500 mt-1">{formErrors.address}</p>}
               </div>
+
+              {/* ── Distance — now uses handleDistanceChange ── */}
               <div>
                 <label className="input-label">Distance to Campus</label>
-                <input className="input-field" placeholder="e.g. 500m or 1.2km" value={form.distance} onChange={e => setForm({...form, distance: e.target.value})} />
+                <input
+                  className="input-field"
+                  placeholder="e.g. 500m or 1.2km"
+                  value={form.distance}
+                  onChange={handleDistanceChange}
+                />
+                <p className="text-[11px] text-slate-400 mt-1">Only numbers allowed (e.g. 500m, 1.2km)</p>
               </div>
             </div>
             <div>
@@ -121,20 +157,24 @@ export default function LandlordAddProperty() {
           </div>
         </div>
 
+        {/* ── Pricing & Specs ── */}
         <div className="glass-panel p-8">
           <h3 className="text-lg font-bold text-slate-800 mb-6 border-b border-slate-200 pb-3">Pricing &amp; Specs</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
               <label className="input-label">Monthly Rent (LKR)</label>
               <input type="number" className="input-field" placeholder="35000" value={form.rent} onChange={e => setForm({...form, rent: e.target.value})} required />
+              {formErrors.rent && <p className="text-xs text-red-500 mt-1">{formErrors.rent}</p>}
             </div>
             <div>
               <label className="input-label">Max Occupancy</label>
               <input type="number" className="input-field" placeholder="4" min="1" value={form.maxOccupants} onChange={e => setForm({...form, maxOccupants: e.target.value})} required />
+              {formErrors.maxOccupants && <p className="text-xs text-red-500 mt-1">{formErrors.maxOccupants}</p>}
             </div>
           </div>
         </div>
 
+        {/* ── Amenities ── */}
         <div className="glass-panel p-8">
           <h3 className="text-lg font-bold text-slate-800 mb-6 border-b border-slate-200 pb-3">Amenities</h3>
           <div className="flex gap-3 flex-wrap">
@@ -148,6 +188,7 @@ export default function LandlordAddProperty() {
           </div>
         </div>
 
+        {/* ── Photos ── */}
         <div className="glass-panel p-8">
           <h3 className="text-lg font-bold text-slate-800 mb-6 border-b border-slate-200 pb-3">Photos</h3>
           {images.length > 0 && (
@@ -181,13 +222,65 @@ export default function LandlordAddProperty() {
           )}
         </div>
 
+        {/* ── Description  (with live min-char indicator) ── */}
         <div className="glass-panel p-8">
           <h3 className="text-lg font-bold text-slate-800 mb-6 border-b border-slate-200 pb-3">Description</h3>
-          <textarea className="input-field h-32 resize-none" placeholder="Describe the property, nearby facilities, house rules..."
-            value={form.description} onChange={e => { setForm({...form, description: e.target.value}); setFormErrors(er => ({...er, description: undefined})); }} maxLength={1000}/>
-          <div className="flex justify-between mt-1">{formErrors.description && <p className="text-xs text-red-500">{formErrors.description}</p>}<span className={`text-xs ml-auto ${form.description.length < 50 ? 'text-red-400' : 'text-slate-400'}`}>{form.description.length}/1000</span></div>
+
+          <textarea
+            className={`input-field h-32 resize-none ${formErrors.description ? 'border-red-400 focus:ring-red-300' : ''}`}
+            placeholder="Describe the property, nearby facilities, house rules..."
+            value={form.description}
+            onChange={e => {
+              setForm({ ...form, description: e.target.value });
+              setFormErrors(er => ({ ...er, description: undefined }));
+            }}
+            maxLength={DESC_MAX}
+          />
+
+          {/* ── Footer row: error / min-chars left  +  counter ── */}
+          <div className="flex justify-between items-start mt-1.5 gap-4">
+            <div>
+              {/* Submission error */}
+              {formErrors.description && (
+                <p className="text-xs text-red-500 font-semibold">{formErrors.description}</p>
+              )}
+
+              {/* Live "minimum characters remaining" hint */}
+              {!formErrors.description && descTooShort && (
+                <p className="text-xs text-amber-500 font-semibold">
+                  ⚠ {charsNeeded} more character{charsNeeded !== 1 ? 's' : ''} needed (minimum {DESC_MIN})
+                </p>
+              )}
+
+              {/* Green tick once minimum is met */}
+              {!formErrors.description && descLen >= DESC_MIN && (
+                <p className="text-xs text-emerald-500 font-semibold flex items-center gap-1">
+                  <Check className="w-3.5 h-3.5" /> Minimum reached
+                </p>
+              )}
+            </div>
+
+            {/* Character counter */}
+            <span className={`text-xs whitespace-nowrap ${descLen < DESC_MIN ? 'text-red-400' : 'text-slate-400'}`}>
+              {descLen}/{DESC_MAX}
+            </span>
+          </div>
+
+          {/* Progress bar toward minimum */}
+          {descLen > 0 && descLen < DESC_MIN && (
+            <div className="mt-2 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{
+                  width: `${Math.min((descLen / DESC_MIN) * 100, 100)}%`,
+                  background: descLen < DESC_MIN / 2 ? '#f87171' : '#fbbf24',
+                }}
+              />
+            </div>
+          )}
         </div>
 
+        {/* ── Actions ── */}
         <div className="flex gap-3">
           <button type="submit" disabled={loading} className="px-8 py-3 text-white rounded-xl font-bold text-sm shadow-md disabled:opacity-60 transition"
             style={{ background: 'linear-gradient(135deg, #4f46e5, #4338ca)' }}>
