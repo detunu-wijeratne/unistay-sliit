@@ -1,6 +1,6 @@
 import './FacilityRequests.css';
 import { useState, useEffect } from 'react';
-import { Wrench, SprayCan, ShirtIcon, X, Clock, UserCheck } from 'lucide-react';
+import { Wrench, SprayCan, ShirtIcon, X, Clock, UserCheck, Trash2 } from 'lucide-react';
 import DashboardLayout from 'components/layout/DashboardLayout/DashboardLayout';
 import { navItems } from '../facilityNav';
 import { serviceAPI, staffAPI } from 'services/api';
@@ -13,12 +13,13 @@ const priorityBadge = { high: 'badge-red', urgent: 'badge-red', normal: 'badge-o
 const statusBadge   = { pending: 'badge-blue', in_progress: 'badge-orange', assigned: 'badge-orange', completed: 'badge-green', cancelled: 'badge-red' };
 
 export default function FacilityRequests() {
-  const [requests, setRequests]   = useState([]);
-  const [staffList, setStaffList] = useState([]);
-  const [loading, setLoading]     = useState(true);
-  const [filter, setFilter]       = useState('all');
-  const [drawer, setDrawer]       = useState(null);
-  const [assignStaff, setAssignStaff] = useState('');
+  const [requests, setRequests]         = useState([]);
+  const [staffList, setStaffList]       = useState([]);
+  const [loading, setLoading]           = useState(true);
+  const [filter, setFilter]             = useState('all');
+  const [drawer, setDrawer]             = useState(null);
+  const [assignStaff, setAssignStaff]   = useState('');
+  const [deleteConfirm, setDeleteConfirm] = useState(null); // holds request to delete
 
   useEffect(() => {
     serviceAPI.getAll()
@@ -48,6 +49,18 @@ export default function FacilityRequests() {
     const name = member ? `${member.firstName} ${member.lastName}` : 'staff';
     updateStatus(drawer._id, 'in_progress', { assignedStaff: assignStaff });
     toast.success(`Assigned to ${name}`);
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await serviceAPI.delete(id);
+      setRequests(prev => prev.filter(r => r._id !== id));
+      toast.success('Request deleted');
+      setDeleteConfirm(null);
+      if (drawer?._id === id) setDrawer(null);
+    } catch {
+      toast.error('Failed to delete request');
+    }
   };
 
   return (
@@ -98,18 +111,28 @@ export default function FacilityRequests() {
                     <td className="px-6 py-4"><span className={`badge ${statusBadge[r.status] || 'badge-blue'}`}>{r.status?.replace('_',' ')}</span></td>
                     <td className="px-6 py-4 text-xs text-slate-500">{new Date(r.createdAt).toLocaleDateString()}</td>
                     <td className="px-6 py-4 text-right">
-                      {r.status === 'pending' ? (
-                        <button onClick={() => { setDrawer(r); setAssignStaff(''); }}
-                          className="px-3 py-1.5 text-white rounded-lg text-xs font-bold shadow-sm transition hover:opacity-90" style={accentStyle}>
-                          Assign Staff
+                      <div className="flex items-center justify-end gap-2">
+                        {r.status === 'pending' ? (
+                          <button onClick={() => { setDrawer(r); setAssignStaff(''); }}
+                            className="px-3 py-1.5 text-white rounded-lg text-xs font-bold shadow-sm transition hover:opacity-90" style={accentStyle}>
+                            Assign Staff
+                          </button>
+                        ) : r.status === 'in_progress' || r.status === 'assigned' ? (
+                          <button onClick={() => updateStatus(r._id, 'completed')}
+                            className="text-xs font-bold text-teal-700 hover:underline">Mark Complete</button>
+                        ) : (
+                          <button onClick={() => setDrawer(r)}
+                            className="text-xs font-bold text-slate-400 hover:text-slate-600">View</button>
+                        )}
+                        {/* Delete button — always visible */}
+                        <button
+                          onClick={() => setDeleteConfirm(r)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition"
+                          title="Delete request"
+                        >
+                          <Trash2 className="w-4 h-4" />
                         </button>
-                      ) : r.status === 'in_progress' || r.status === 'assigned' ? (
-                        <button onClick={() => updateStatus(r._id, 'completed')}
-                          className="text-xs font-bold text-teal-700 hover:underline">Mark Complete</button>
-                      ) : (
-                        <button onClick={() => setDrawer(r)}
-                          className="text-xs font-bold text-slate-400 hover:text-slate-600">View</button>
-                      )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -122,11 +145,45 @@ export default function FacilityRequests() {
         </div>
       </div>
 
-      {/* Drawer */}
+      {/* ── Delete Confirmation Modal ─────────────────────────────────────────── */}
+      {deleteConfirm && (
+        <>
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50" onClick={() => setDeleteConfirm(null)} />
+          <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6">
+            {/* Icon */}
+            <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+              <Trash2 className="w-6 h-6 text-red-500" />
+            </div>
+            <h3 className="text-lg font-extrabold text-slate-900 text-center">Delete Request?</h3>
+            <p className="text-sm text-slate-500 text-center mt-1 mb-1">
+              Request <span className="font-bold text-slate-700">#{deleteConfirm._id?.slice(-6)}</span>
+            </p>
+            <p className="text-xs text-slate-400 text-center mb-6">
+              This action cannot be undone.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setDeleteConfirm(null)}
+                className="flex-1 py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl text-sm hover:bg-slate-200 transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => handleDelete(deleteConfirm._id)}
+                className="flex-1 py-2.5 bg-red-500 text-white font-bold rounded-xl text-sm hover:bg-red-600 transition"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* ── Drawer ───────────────────────────────────────────────────────────── */}
       {drawer && (
         <>
           <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40" onClick={() => setDrawer(null)} />
-          <aside className="fixed top-0 right-0 h-full w-[400px] bg-white shadow-2xl z-50 flex flex-col">
+          <aside className="fixed top-0 right-0 h-full w-[400px] bg-white shadow-2xl z-40 flex flex-col">
             <div className="p-6 border-b border-slate-100 bg-slate-50 flex justify-between items-start">
               <div>
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wide">Request Details</span>
@@ -204,7 +261,7 @@ export default function FacilityRequests() {
                     style={accentStyle}>
                     <UserCheck className="w-4 h-4" /> Assign & Start
                   </button>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-3 gap-3">
                     <button onClick={() => setDrawer(null)}
                       className="py-2.5 bg-white border border-slate-200 text-slate-600 font-bold rounded-lg text-sm hover:bg-slate-100">
                       Close
@@ -213,13 +270,23 @@ export default function FacilityRequests() {
                       className="py-2.5 bg-white border border-red-200 text-red-600 font-bold rounded-lg text-sm hover:bg-red-50">
                       Cancel
                     </button>
+                    <button onClick={() => { setDeleteConfirm(drawer); setDrawer(null); }}
+                      className="py-2.5 bg-red-500 text-white font-bold rounded-lg text-sm hover:bg-red-600 flex items-center justify-center gap-1.5 transition">
+                      <Trash2 className="w-3.5 h-3.5" /> Delete
+                    </button>
                   </div>
                 </>
               ) : (
-                <button onClick={() => setDrawer(null)}
-                  className="w-full py-3 text-white rounded-xl font-bold" style={accentStyle}>
-                  Close
-                </button>
+                <div className="grid grid-cols-2 gap-3">
+                  <button onClick={() => setDrawer(null)}
+                    className="py-3 text-white rounded-xl font-bold" style={accentStyle}>
+                    Close
+                  </button>
+                  <button onClick={() => { setDeleteConfirm(drawer); setDrawer(null); }}
+                    className="py-3 bg-red-500 text-white font-bold rounded-xl text-sm hover:bg-red-600 flex items-center justify-center gap-1.5 transition">
+                    <Trash2 className="w-4 h-4" /> Delete
+                  </button>
+                </div>
               )}
             </div>
           </aside>
