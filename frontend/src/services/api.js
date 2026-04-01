@@ -72,6 +72,7 @@ export const serviceAPI = {
   getAll: (params) => api.get('/services', { params }),
   update: (id, data) => api.put(`/services/${id}`, data),
   cancel: (id) => api.put(`/services/${id}/cancel`),
+  delete: (id) => api.delete(`/services/${id}`),
 };
 
 export const messageAPI = {
@@ -92,8 +93,6 @@ export const userAPI = {
   getContacts: (roles) => api.get('/users/contacts', { params: { role: roles } }),
 };
 
-export default api;
-
 export const staffAPI = {
   getAll: () => api.get('/staff'),
   getOne: (id) => api.get(`/staff/${id}`),
@@ -106,3 +105,5 @@ export const mealCommentAPI = {
   add: (mealId, data) => api.post(`/meals/plans/${mealId}/comments`, data),
   get: (mealId) => api.get(`/meals/plans/${mealId}/comments`),
 };
+
+export default api;
