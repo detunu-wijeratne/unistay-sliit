@@ -140,15 +140,16 @@ function useFormValidation(initialValues, rules) {
 
 export default function FacilitySettings() {
   const { user, login } = useAuth();
-  const [activeTab,    setActiveTab]    = useState('profile');
-  const [editing,      setEditing]      = useState(false);
-  const [avatarBase64, setAvatarBase64] = useState(user?.avatar || '');
-  const [staff,        setStaff]        = useState([]);
-  const [showAddForm,  setShowAddForm]  = useState(false);
-  const [saving,       setSaving]       = useState(false);
-  const [viewMember,   setViewMember]   = useState(null);
-  const [editMember,   setEditMember]   = useState(null);
-  const [editSaving,   setEditSaving]   = useState(false);
+  const [activeTab,     setActiveTab]    = useState('profile');
+  const [editing,       setEditing]      = useState(false);
+  const [avatarBase64,  setAvatarBase64] = useState(user?.avatar || '');
+  const [staff,         setStaff]        = useState([]);
+  const [showAddForm,   setShowAddForm]  = useState(false);
+  const [saving,        setSaving]       = useState(false);
+  const [viewMember,    setViewMember]   = useState(null);
+  const [editMember,    setEditMember]   = useState(null);
+  const [editSaving,    setEditSaving]   = useState(false);
+  const [removeConfirm, setRemoveConfirm] = useState(null);
   const [notifs, setNotifs] = useState({ email: true, sms: true, urgentJobs: true, staffUpdates: true, reports: false });
   const [deleteConfirm, setDeleteConfirm] = useState('');
 
@@ -156,7 +157,6 @@ export default function FacilitySettings() {
     { firstName: user?.firstName || '', lastName: user?.lastName || '', businessName: user?.businessName || '', phone: '', services: 'Maintenance, Cleaning, Laundry' },
     PROFILE_RULES
   );
-
   const staffFormHook = useFormValidation(EMPTY_FORM, STAFF_RULES);
 
   const [pwValues,  setPwValues]  = useState({ current:'', new:'', confirm:'' });
@@ -250,12 +250,14 @@ export default function FacilitySettings() {
     } catch (err) { toast.error(err.response?.data?.message || 'Failed to update password'); }
   };
 
-  const removeStaff = async (id, name) => {
-    if (!window.confirm(`Remove ${name}?`)) return;
+  const removeStaff = async () => {
+    if (!removeConfirm) return;
     try {
-      await staffAPI.delete(id);
-      setStaff(prev => prev.filter(s => s._id !== id));
+      await staffAPI.delete(removeConfirm._id);
+      setStaff(prev => prev.filter(s => s._id !== removeConfirm._id));
       toast.success('Staff removed');
+      setRemoveConfirm(null);
+      setViewMember(null);
     } catch { toast.error('Failed to remove'); }
   };
 
@@ -354,60 +356,36 @@ export default function FacilitySettings() {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="input-label">First Name <span className="text-red-500">*</span></label>
-                      <input
-                        className={fieldCls('firstName', profile.errors, profile.touched)}
+                      <input className={fieldCls('firstName', profile.errors, profile.touched)}
                         value={profile.values.firstName}
                         onChange={e => profile.handleChange('firstName', sanitizeName(e.target.value))}
-                        onBlur={() => profile.handleBlur('firstName')}
-                        placeholder="Jane"
-                      />
-                      <FieldMessage
-                        error={profile.touched.firstName && profile.errors.firstName}
-                        success={isValid(profile.errors, profile.touched, 'firstName') ? 'Looks good!' : ''}
-                      />
+                        onBlur={() => profile.handleBlur('firstName')} placeholder="Jane"/>
+                      <FieldMessage error={profile.touched.firstName && profile.errors.firstName} success={isValid(profile.errors, profile.touched, 'firstName') ? 'Looks good!' : ''}/>
                     </div>
                     <div>
                       <label className="input-label">Last Name <span className="text-red-500">*</span></label>
-                      <input
-                        className={fieldCls('lastName', profile.errors, profile.touched)}
+                      <input className={fieldCls('lastName', profile.errors, profile.touched)}
                         value={profile.values.lastName}
                         onChange={e => profile.handleChange('lastName', sanitizeName(e.target.value))}
-                        onBlur={() => profile.handleBlur('lastName')}
-                        placeholder="Smith"
-                      />
-                      <FieldMessage
-                        error={profile.touched.lastName && profile.errors.lastName}
-                        success={isValid(profile.errors, profile.touched, 'lastName') ? 'Looks good!' : ''}
-                      />
+                        onBlur={() => profile.handleBlur('lastName')} placeholder="Smith"/>
+                      <FieldMessage error={profile.touched.lastName && profile.errors.lastName} success={isValid(profile.errors, profile.touched, 'lastName') ? 'Looks good!' : ''}/>
                     </div>
                   </div>
                   <div>
                     <label className="input-label">Company Name <span className="text-red-500">*</span></label>
-                    <input
-                      className={fieldCls('businessName', profile.errors, profile.touched)}
+                    <input className={fieldCls('businessName', profile.errors, profile.touched)}
                       value={profile.values.businessName}
                       onChange={e => profile.handleChange('businessName', e.target.value)}
-                      onBlur={() => profile.handleBlur('businessName')}
-                    />
-                    <FieldMessage
-                      error={profile.touched.businessName && profile.errors.businessName}
-                      success={isValid(profile.errors, profile.touched, 'businessName') ? 'Looks good!' : ''}
-                    />
+                      onBlur={() => profile.handleBlur('businessName')}/>
+                    <FieldMessage error={profile.touched.businessName && profile.errors.businessName} success={isValid(profile.errors, profile.touched, 'businessName') ? 'Looks good!' : ''}/>
                   </div>
                   <div>
-                    <label className="input-label">Phone <span className="text-slate-400 font-normal text-xs">(max 10 digits)</span></label>
-                    <input
-                      className={fieldCls('phone', profile.errors, profile.touched)}
+                    <label className="input-label">Phone</label>
+                    <input className={fieldCls('phone', profile.errors, profile.touched)}
                       value={profile.values.phone}
                       onChange={e => profile.handleChange('phone', sanitizePhone(e.target.value))}
-                      onBlur={() => profile.handleBlur('phone')}
-                      placeholder="+94 77 000 0000"
-                      inputMode="tel"
-                    />
-                    <FieldMessage
-                      error={profile.touched.phone && profile.errors.phone}
-                      success={profile.touched.phone && !profile.errors.phone && profile.values.phone ? `${profile.values.phone.replace(/\D/g,'').length}/10 digits` : ''}
-                    />
+                      onBlur={() => profile.handleBlur('phone')} placeholder="+94 77 000 0000" inputMode="tel"/>
+                    <FieldMessage error={profile.touched.phone && profile.errors.phone} success={profile.touched.phone && !profile.errors.phone && profile.values.phone ? `${profile.values.phone.replace(/\D/g,'').length}/10 digits` : ''}/>
                   </div>
                   <div>
                     <label className="input-label">Services Offered</label>
@@ -415,8 +393,7 @@ export default function FacilitySettings() {
                   </div>
                   <div className="flex gap-3">
                     <button type="submit" className="px-6 py-2.5 text-white rounded-lg text-sm font-bold" style={accentStyle}>Save Changes</button>
-                    <button type="button" onClick={() => { setEditing(false); profile.reset(); }}
-                      className="px-6 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-lg text-sm font-bold">Cancel</button>
+                    <button type="button" onClick={() => { setEditing(false); profile.reset(); }} className="px-6 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-lg text-sm font-bold">Cancel</button>
                   </div>
                 </form>
               )}
@@ -446,167 +423,106 @@ export default function FacilitySettings() {
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="input-label">First Name <span className="text-red-500">*</span></label>
-                        <input
-                          className={fieldCls('firstName', staffFormHook.errors, staffFormHook.touched)}
+                        <input className={fieldCls('firstName', staffFormHook.errors, staffFormHook.touched)}
                           value={staffFormHook.values.firstName}
                           onChange={e => staffFormHook.handleChange('firstName', sanitizeName(e.target.value))}
-                          onBlur={() => staffFormHook.handleBlur('firstName')}
-                          placeholder="John"
-                        />
-                        <FieldMessage
-                          error={staffFormHook.touched.firstName && staffFormHook.errors.firstName}
-                          success={isValid(staffFormHook.errors, staffFormHook.touched, 'firstName') ? '✓' : ''}
-                        />
+                          onBlur={() => staffFormHook.handleBlur('firstName')} placeholder="John"/>
+                        <FieldMessage error={staffFormHook.touched.firstName && staffFormHook.errors.firstName} success={isValid(staffFormHook.errors, staffFormHook.touched, 'firstName') ? '✓' : ''}/>
                       </div>
                       <div>
                         <label className="input-label">Last Name <span className="text-red-500">*</span></label>
-                        <input
-                          className={fieldCls('lastName', staffFormHook.errors, staffFormHook.touched)}
+                        <input className={fieldCls('lastName', staffFormHook.errors, staffFormHook.touched)}
                           value={staffFormHook.values.lastName}
                           onChange={e => staffFormHook.handleChange('lastName', sanitizeName(e.target.value))}
-                          onBlur={() => staffFormHook.handleBlur('lastName')}
-                          placeholder="Doe"
-                        />
-                        <FieldMessage
-                          error={staffFormHook.touched.lastName && staffFormHook.errors.lastName}
-                          success={isValid(staffFormHook.errors, staffFormHook.touched, 'lastName') ? '✓' : ''}
-                        />
+                          onBlur={() => staffFormHook.handleBlur('lastName')} placeholder="Doe"/>
+                        <FieldMessage error={staffFormHook.touched.lastName && staffFormHook.errors.lastName} success={isValid(staffFormHook.errors, staffFormHook.touched, 'lastName') ? '✓' : ''}/>
                       </div>
                     </div>
-
                     <div>
                       <label className="input-label">Email <span className="text-red-500">*</span></label>
-                      <input
-                        type="email"
-                        className={fieldCls('email', staffFormHook.errors, staffFormHook.touched)}
+                      <input type="email" className={fieldCls('email', staffFormHook.errors, staffFormHook.touched)}
                         value={staffFormHook.values.email}
                         onChange={e => staffFormHook.handleChange('email', e.target.value)}
-                        onBlur={() => staffFormHook.handleBlur('email')}
-                        placeholder="john@example.com"
-                      />
-                      <FieldMessage
-                        error={staffFormHook.touched.email && staffFormHook.errors.email}
-                        success={isValid(staffFormHook.errors, staffFormHook.touched, 'email') ? 'Valid email' : ''}
-                      />
+                        onBlur={() => staffFormHook.handleBlur('email')} placeholder="john@example.com"/>
+                      <FieldMessage error={staffFormHook.touched.email && staffFormHook.errors.email} success={isValid(staffFormHook.errors, staffFormHook.touched, 'email') ? 'Valid email' : ''}/>
                     </div>
-
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="input-label">Phone <span className="text-red-500">*</span></label>
-                        <input
-                          className={fieldCls('phone', staffFormHook.errors, staffFormHook.touched)}
+                        <input className={fieldCls('phone', staffFormHook.errors, staffFormHook.touched)}
                           value={staffFormHook.values.phone}
                           onChange={e => staffFormHook.handleChange('phone', sanitizePhone(e.target.value))}
-                          onBlur={() => staffFormHook.handleBlur('phone')}
-                          placeholder="+94 77 123 4567"
-                          inputMode="tel"
-                        />
-                        <FieldMessage
-                          error={staffFormHook.touched.phone && staffFormHook.errors.phone}
-                          success={isValid(staffFormHook.errors, staffFormHook.touched, 'phone') ? `${staffFormHook.values.phone.replace(/\D/g,'').length}/10 digits` : ''}
-                        />
+                          onBlur={() => staffFormHook.handleBlur('phone')} placeholder="+94 77 123 4567" inputMode="tel"/>
+                        <FieldMessage error={staffFormHook.touched.phone && staffFormHook.errors.phone} success={isValid(staffFormHook.errors, staffFormHook.touched, 'phone') ? `${staffFormHook.values.phone.replace(/\D/g,'').length}/10 digits` : ''}/>
                       </div>
                       <div>
                         <label className="input-label">NIC / ID <span className="text-red-500">*</span></label>
-                        <input
-                          className={fieldCls('nic', staffFormHook.errors, staffFormHook.touched)}
+                        <input className={fieldCls('nic', staffFormHook.errors, staffFormHook.touched)}
                           value={staffFormHook.values.nic}
                           onChange={e => staffFormHook.handleChange('nic', sanitizeNIC(e.target.value))}
-                          onBlur={() => staffFormHook.handleBlur('nic')}
-                          placeholder="990123456V"
-                          maxLength={10}
-                        />
-                        <FieldMessage
-                          error={staffFormHook.touched.nic && staffFormHook.errors.nic}
-                          success={isValid(staffFormHook.errors, staffFormHook.touched, 'nic') ? '✓ Valid NIC' : ''}
-                        />
+                          onBlur={() => staffFormHook.handleBlur('nic')} placeholder="990123456V" maxLength={10}/>
+                        <FieldMessage error={staffFormHook.touched.nic && staffFormHook.errors.nic} success={isValid(staffFormHook.errors, staffFormHook.touched, 'nic') ? '✓ Valid NIC' : ''}/>
                       </div>
                     </div>
-
                     <div>
                       <label className="input-label">Role <span className="text-red-500">*</span></label>
                       <select className="input-field" value={staffFormHook.values.role} onChange={e => staffFormHook.handleChange('role', e.target.value)}>
                         {ROLES.map(r => <option key={r} value={r} className="capitalize">{r}</option>)}
                       </select>
                     </div>
-
                     <div>
                       <label className="input-label">Join Date</label>
                       <input type="date" className="input-field" value={staffFormHook.values.joinDate}
                         max={new Date().toISOString().slice(0,10)}
                         onChange={e => staffFormHook.handleChange('joinDate', e.target.value)}/>
                     </div>
-
                     <div>
                       <label className="input-label">Address</label>
-                      <input
-                        className={fieldCls('address', staffFormHook.errors, staffFormHook.touched)}
+                      <input className={fieldCls('address', staffFormHook.errors, staffFormHook.touched)}
                         value={staffFormHook.values.address}
                         onChange={e => staffFormHook.handleChange('address', e.target.value)}
-                        onBlur={() => staffFormHook.handleBlur('address')}
-                        placeholder="Full address (optional)"
-                      />
-                      <FieldMessage
-                        error={staffFormHook.touched.address && staffFormHook.errors.address}
-                        success={staffFormHook.touched.address && !staffFormHook.errors.address && staffFormHook.values.address ? 'Address looks good' : ''}
-                      />
+                        onBlur={() => staffFormHook.handleBlur('address')} placeholder="Full address (optional)"/>
+                      <FieldMessage error={staffFormHook.touched.address && staffFormHook.errors.address} success={staffFormHook.touched.address && !staffFormHook.errors.address && staffFormHook.values.address ? 'Address looks good' : ''}/>
                     </div>
-
                     <div className="p-4 bg-white rounded-xl border border-slate-200">
                       <p className="text-xs font-bold text-slate-500 mb-3">Emergency Contact <span className="font-normal text-slate-400">(optional)</span></p>
                       <div className="grid grid-cols-3 gap-3">
                         <div>
                           <label className="input-label text-xs">Name</label>
-                          <input
-                            className={`input-field text-sm ${ecTouched.name && ecErrors.name ? 'border-red-400' : ecTouched.name && !ecErrors.name && staffFormHook.values.emergencyContact.name ? 'border-emerald-400' : ''}`}
-                            placeholder="Jane Doe"
-                            value={staffFormHook.values.emergencyContact.name}
+                          <input className={`input-field text-sm ${ecTouched.name && ecErrors.name ? 'border-red-400' : ecTouched.name && !ecErrors.name && staffFormHook.values.emergencyContact.name ? 'border-emerald-400' : ''}`}
+                            placeholder="Jane Doe" value={staffFormHook.values.emergencyContact.name}
                             onChange={e => { setEC('name', sanitizeName(e.target.value)); validateEC('name', sanitizeName(e.target.value)); }}
-                            onBlur={() => { setECTouched(p => ({...p, name: true})); validateEC('name', staffFormHook.values.emergencyContact.name); }}
-                          />
+                            onBlur={() => { setECTouched(p => ({...p, name: true})); validateEC('name', staffFormHook.values.emergencyContact.name); }}/>
                           {ecTouched.name && ecErrors.name && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3"/>{ecErrors.name}</p>}
                           {ecTouched.name && !ecErrors.name && staffFormHook.values.emergencyContact.name && <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1"><CheckCircle2 className="w-3 h-3"/>✓</p>}
                         </div>
                         <div>
                           <label className="input-label text-xs">Phone</label>
-                          <input
-                            className={`input-field text-sm ${ecTouched.phone && ecErrors.phone ? 'border-red-400' : ecTouched.phone && !ecErrors.phone && staffFormHook.values.emergencyContact.phone ? 'border-emerald-400' : ''}`}
-                            placeholder="+94 77 000 0000"
-                            inputMode="tel"
-                            value={staffFormHook.values.emergencyContact.phone}
+                          <input className={`input-field text-sm ${ecTouched.phone && ecErrors.phone ? 'border-red-400' : ecTouched.phone && !ecErrors.phone && staffFormHook.values.emergencyContact.phone ? 'border-emerald-400' : ''}`}
+                            placeholder="+94 77 000 0000" inputMode="tel" value={staffFormHook.values.emergencyContact.phone}
                             onChange={e => { const v = sanitizePhone(e.target.value); setEC('phone', v); validateEC('phone', v); }}
-                            onBlur={() => { setECTouched(p => ({...p, phone: true})); validateEC('phone', staffFormHook.values.emergencyContact.phone); }}
-                          />
+                            onBlur={() => { setECTouched(p => ({...p, phone: true})); validateEC('phone', staffFormHook.values.emergencyContact.phone); }}/>
                           {ecTouched.phone && ecErrors.phone && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3"/>{ecErrors.phone}</p>}
                           {ecTouched.phone && !ecErrors.phone && staffFormHook.values.emergencyContact.phone && <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1"><CheckCircle2 className="w-3 h-3"/>{staffFormHook.values.emergencyContact.phone.replace(/\D/g,'').length}/10</p>}
                         </div>
                         <div>
                           <label className="input-label text-xs">Relation</label>
-                          <input
-                            className={`input-field text-sm ${ecTouched.relation && ecErrors.relation ? 'border-red-400' : ecTouched.relation && !ecErrors.relation && staffFormHook.values.emergencyContact.relation ? 'border-emerald-400' : ''}`}
-                            placeholder="Mother / Brother"
-                            value={staffFormHook.values.emergencyContact.relation}
+                          <input className={`input-field text-sm ${ecTouched.relation && ecErrors.relation ? 'border-red-400' : ecTouched.relation && !ecErrors.relation && staffFormHook.values.emergencyContact.relation ? 'border-emerald-400' : ''}`}
+                            placeholder="Mother / Brother" value={staffFormHook.values.emergencyContact.relation}
                             onChange={e => { setEC('relation', sanitizeName(e.target.value)); validateEC('relation', sanitizeName(e.target.value)); }}
-                            onBlur={() => { setECTouched(p => ({...p, relation: true})); validateEC('relation', staffFormHook.values.emergencyContact.relation); }}
-                          />
+                            onBlur={() => { setECTouched(p => ({...p, relation: true})); validateEC('relation', staffFormHook.values.emergencyContact.relation); }}/>
                           {ecTouched.relation && ecErrors.relation && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3"/>{ecErrors.relation}</p>}
                           {ecTouched.relation && !ecErrors.relation && staffFormHook.values.emergencyContact.relation && <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1"><CheckCircle2 className="w-3 h-3"/>✓</p>}
                         </div>
                       </div>
                     </div>
-
                     <div>
                       <label className="input-label">Notes <span className="ml-1 text-slate-400 font-normal">({staffFormHook.values.notes.length}/500)</span></label>
-                      <textarea className="input-field h-16 resize-none text-sm"
-                        value={staffFormHook.values.notes}
-                        onChange={e => staffFormHook.handleChange('notes', e.target.value)}
-                        placeholder="Any additional notes..."
-                        maxLength={500}/>
+                      <textarea className="input-field h-16 resize-none text-sm" value={staffFormHook.values.notes}
+                        onChange={e => staffFormHook.handleChange('notes', e.target.value)} placeholder="Any additional notes..." maxLength={500}/>
                     </div>
-
                     <div className="flex gap-3">
-                      <button type="submit" disabled={saving}
-                        className="flex-1 py-2.5 text-white rounded-lg font-bold text-sm disabled:opacity-60" style={accentStyle}>
+                      <button type="submit" disabled={saving} className="flex-1 py-2.5 text-white rounded-lg font-bold text-sm disabled:opacity-60" style={accentStyle}>
                         {saving ? 'Adding...' : 'Add Staff Member'}
                       </button>
                       <button type="button" onClick={() => { setShowAddForm(false); staffFormHook.reset(); setECErrors({}); setECTouched({}); }}
@@ -680,7 +596,7 @@ export default function FacilitySettings() {
 
                   <div className="mt-4 pt-4 border-t border-teal-200 flex items-center justify-between">
                     <button
-                      onClick={() => { removeStaff(viewMember._id, `${viewMember.firstName} ${viewMember.lastName}`); setViewMember(null); }}
+                      onClick={() => setRemoveConfirm(viewMember)}
                       className="text-xs text-red-500 hover:text-red-700 font-bold flex items-center gap-1 transition-colors">
                       <Trash2 className="w-3.5 h-3.5"/> Remove Staff Member
                     </button>
@@ -729,8 +645,7 @@ export default function FacilitySettings() {
                         <div>
                           <label className="input-label">NIC</label>
                           <input className="input-field" value={editMember.nic}
-                            onChange={e => setEditMember(p => ({ ...p, nic: sanitizeNIC(e.target.value) }))}
-                            maxLength={10}/>
+                            onChange={e => setEditMember(p => ({ ...p, nic: sanitizeNIC(e.target.value) }))} maxLength={10}/>
                         </div>
                       </div>
                       <div>
@@ -748,12 +663,10 @@ export default function FacilitySettings() {
                       <div>
                         <label className="input-label">Notes</label>
                         <textarea className="input-field h-16 resize-none text-sm" value={editMember.notes || ''}
-                          onChange={e => setEditMember(p => ({ ...p, notes: e.target.value }))}
-                          maxLength={500}/>
+                          onChange={e => setEditMember(p => ({ ...p, notes: e.target.value }))} maxLength={500}/>
                       </div>
                       <div className="flex gap-3 pt-2">
-                        <button
-                          disabled={editSaving}
+                        <button disabled={editSaving}
                           onClick={async () => {
                             setEditSaving(true);
                             try {
@@ -769,10 +682,35 @@ export default function FacilitySettings() {
                           {editSaving ? 'Saving...' : 'Save Changes'}
                         </button>
                         <button onClick={() => setEditMember(null)}
-                          className="px-5 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-lg text-sm font-bold">
-                          Cancel
-                        </button>
+                          className="px-5 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-lg text-sm font-bold">Cancel</button>
                       </div>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Remove Staff Confirm Modal */}
+              {removeConfirm && (
+                <>
+                  <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100]" onClick={() => setRemoveConfirm(null)} />
+                  <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[200] w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6">
+                    <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+                      <Trash2 className="w-6 h-6 text-red-500"/>
+                    </div>
+                    <h3 className="text-lg font-extrabold text-slate-900 text-center">Remove Staff Member?</h3>
+                    <p className="text-sm text-slate-500 text-center mt-1 mb-1">
+                      <span className="font-bold text-slate-700">{removeConfirm.firstName} {removeConfirm.lastName}</span>
+                    </p>
+                    <p className="text-xs text-slate-400 text-center mb-6">This action cannot be undone.</p>
+                    <div className="flex gap-3">
+                      <button onClick={() => setRemoveConfirm(null)}
+                        className="flex-1 py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl text-sm hover:bg-slate-200 transition">
+                        Cancel
+                      </button>
+                      <button onClick={removeStaff}
+                        className="flex-1 py-2.5 bg-red-500 text-white font-bold rounded-xl text-sm hover:bg-red-600 transition">
+                        Remove
+                      </button>
                     </div>
                   </div>
                 </>
@@ -813,22 +751,15 @@ export default function FacilitySettings() {
               <form className="max-w-md space-y-5" onSubmit={handlePasswordSubmit} noValidate>
                 <div>
                   <label className="input-label">Current Password</label>
-                  <input type="password" className={pwFieldCls('current')}
-                    value={pwValues.current}
-                    onChange={e => handlePwChange('current', e.target.value)}
-                    onBlur={() => handlePwBlur('current')}/>
+                  <input type="password" className={pwFieldCls('current')} value={pwValues.current}
+                    onChange={e => handlePwChange('current', e.target.value)} onBlur={() => handlePwBlur('current')}/>
                   <FieldMessage error={pwTouched.current && pwErrors.current}/>
                 </div>
                 <div>
                   <label className="input-label">New Password</label>
-                  <input type="password" className={pwFieldCls('new')}
-                    value={pwValues.new}
-                    onChange={e => handlePwChange('new', e.target.value)}
-                    onBlur={() => handlePwBlur('new')}/>
-                  <FieldMessage
-                    error={pwTouched.new && pwErrors.new}
-                    success={pwTouched.new && !pwErrors.new && pwValues.new ? 'Strong enough' : ''}
-                  />
+                  <input type="password" className={pwFieldCls('new')} value={pwValues.new}
+                    onChange={e => handlePwChange('new', e.target.value)} onBlur={() => handlePwBlur('new')}/>
+                  <FieldMessage error={pwTouched.new && pwErrors.new} success={pwTouched.new && !pwErrors.new && pwValues.new ? 'Strong enough' : ''}/>
                   {pwValues.new && (
                     <div className="mt-2">
                       <div className="flex gap-1 h-1">
@@ -839,22 +770,15 @@ export default function FacilitySettings() {
                           return <div key={i} className={`flex-1 rounded-full transition-all ${i <= strength ? colors[strength-1] : 'bg-slate-200'}`}/>;
                         })}
                       </div>
-                      <p className="text-xs text-slate-400 mt-1">
-                        {pwValues.new.length < 6 ? 'Too short' : pwValues.new.length < 9 ? 'Fair' : pwValues.new.length < 12 ? 'Good' : 'Strong'}
-                      </p>
+                      <p className="text-xs text-slate-400 mt-1">{pwValues.new.length < 6 ? 'Too short' : pwValues.new.length < 9 ? 'Fair' : pwValues.new.length < 12 ? 'Good' : 'Strong'}</p>
                     </div>
                   )}
                 </div>
                 <div>
                   <label className="input-label">Confirm Password</label>
-                  <input type="password" className={pwFieldCls('confirm')}
-                    value={pwValues.confirm}
-                    onChange={e => handlePwChange('confirm', e.target.value)}
-                    onBlur={() => handlePwBlur('confirm')}/>
-                  <FieldMessage
-                    error={pwTouched.confirm && pwErrors.confirm}
-                    success={pwTouched.confirm && !pwErrors.confirm && pwValues.confirm ? 'Passwords match!' : ''}
-                  />
+                  <input type="password" className={pwFieldCls('confirm')} value={pwValues.confirm}
+                    onChange={e => handlePwChange('confirm', e.target.value)} onBlur={() => handlePwBlur('confirm')}/>
+                  <FieldMessage error={pwTouched.confirm && pwErrors.confirm} success={pwTouched.confirm && !pwErrors.confirm && pwValues.confirm ? 'Passwords match!' : ''}/>
                 </div>
                 <button type="submit" className="px-6 py-2.5 text-white rounded-lg text-sm font-bold" style={accentStyle}>Update Password</button>
               </form>
@@ -902,23 +826,16 @@ export default function FacilitySettings() {
               </div>
               <div className="mb-4">
                 <label className="input-label">Type <span className="font-mono font-bold text-red-600">DELETE</span> to confirm</label>
-                <input
-                  className={`input-field border-red-200 ${deleteConfirm === 'DELETE' ? 'border-red-500' : ''}`}
-                  placeholder="DELETE"
-                  value={deleteConfirm}
-                  onChange={e => setDeleteConfirm(e.target.value)}
-                />
+                <input className={`input-field border-red-200 ${deleteConfirm === 'DELETE' ? 'border-red-500' : ''}`}
+                  placeholder="DELETE" value={deleteConfirm} onChange={e => setDeleteConfirm(e.target.value)}/>
                 {deleteConfirm && deleteConfirm !== 'DELETE' && (
-                  <p className="text-xs text-red-500 mt-1 flex items-center gap-1 animate-fadeIn">
-                    <AlertCircle className="w-3 h-3"/>Type DELETE exactly (all caps)
-                  </p>
+                  <p className="text-xs text-red-500 mt-1 flex items-center gap-1 animate-fadeIn"><AlertCircle className="w-3 h-3"/>Type DELETE exactly (all caps)</p>
                 )}
                 {deleteConfirm === 'DELETE' && (
                   <p className="text-xs text-red-600 font-bold mt-1 animate-fadeIn">⚠️ Confirmed — you can now delete your account</p>
                 )}
               </div>
-              <button
-                disabled={deleteConfirm !== 'DELETE'}
+              <button disabled={deleteConfirm !== 'DELETE'}
                 onClick={() => toast.error('Please contact support to delete your account.')}
                 className="px-6 py-2.5 bg-red-600 text-white rounded-lg text-sm font-bold hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity">
                 Delete My Account

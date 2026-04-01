@@ -23,7 +23,11 @@ export default function DashboardLayout({ children, navItems, accentColor = 'blu
 
   // Close dropdown when clicking outside
   useEffect(() => {
-    const handle = (e) => { if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setDropdownOpen(false); };
+    const handle = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handle);
     return () => document.removeEventListener('mousedown', handle);
   }, []);
@@ -95,8 +99,9 @@ export default function DashboardLayout({ children, navItems, accentColor = 'blu
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top bar */}
-        <header className="h-16 flex items-center justify-between px-6 bg-white/80 backdrop-blur border-b border-slate-100 flex-shrink-0">
+
+        {/* ✅ FIX: removed backdrop-blur from header and added overflow-visible */}
+        <header className="h-16 flex items-center justify-between px-6 bg-white/90 border-b border-slate-100 flex-shrink-0 relative overflow-visible">
           <div>
             <h1 className="text-lg font-extrabold text-slate-900">Welcome back, {user?.firstName} 👋</h1>
             <p className="text-xs text-slate-400">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
@@ -109,18 +114,31 @@ export default function DashboardLayout({ children, navItems, accentColor = 'blu
               <span className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${colors.dot}`} />
             </button>
 
-            {/* Profile dropdown */}
+            {/* ✅ FIX: Profile dropdown - moved outside header stacking context issue by using fixed positioning on the dropdown */}
             <div className="relative" ref={dropdownRef}>
-              <button onClick={() => setDropdownOpen(prev => !prev)}
-                className={`flex items-center gap-2 pl-1 pr-2 py-1 rounded-xl hover:bg-slate-100 transition`}>
+              <button
+                onClick={() => setDropdownOpen(prev => !prev)}
+                className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-xl hover:bg-slate-100 transition"
+              >
                 <div className={`w-8 h-8 rounded-full ${colors.active} flex items-center justify-center text-white font-bold text-sm`}>
                   {user?.firstName?.[0]}{user?.lastName?.[0]}
                 </div>
                 <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
               </button>
 
+              {/* ✅ FIX: Use fixed positioning so dropdown escapes all overflow clipping parents */}
               {dropdownOpen && (
-                <div className="absolute right-0 top-12 w-52 bg-white rounded-2xl shadow-xl border border-slate-100 z-50 overflow-hidden py-1">
+                <div
+                  className="fixed w-52 bg-white rounded-2xl shadow-xl border border-slate-100 z-[9999] py-1"
+                  style={{
+                    top: dropdownRef.current
+                      ? dropdownRef.current.getBoundingClientRect().bottom + 8
+                      : 64,
+                    right: window.innerWidth - (dropdownRef.current
+                      ? dropdownRef.current.getBoundingClientRect().right
+                      : 0),
+                  }}
+                >
                   {/* User info */}
                   <div className="px-4 py-3 border-b border-slate-100">
                     <p className="font-bold text-slate-900 text-sm">{user?.firstName} {user?.lastName}</p>
@@ -131,23 +149,30 @@ export default function DashboardLayout({ children, navItems, accentColor = 'blu
                   </div>
 
                   {/* Menu items */}
-                  <Link to="/" onClick={() => setDropdownOpen(false)}
-                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition">
+                  <Link
+                    to="/"
+                    onClick={() => setDropdownOpen(false)}
+                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition"
+                  >
                     <Home className="w-4 h-4 text-slate-400" />
                     Go to Home
                   </Link>
 
-                  <Link to={`/${user?.role === 'meal_provider' ? 'meal' : user?.role === 'facility' ? 'facility' : user?.role}/settings`}
+                  <Link
+                    to={`/${user?.role === 'meal_provider' ? 'meal' : user?.role === 'facility' ? 'facility' : user?.role}/settings`}
                     onClick={() => setDropdownOpen(false)}
-                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition">
+                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition"
+                  >
                     <User className="w-4 h-4 text-slate-400" />
                     My Profile
                   </Link>
 
                   <div className="border-t border-slate-100 mt-1" />
 
-                  <button onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition">
+                  <button
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition"
+                  >
                     <LogOut className="w-4 h-4" />
                     Log Out
                   </button>
