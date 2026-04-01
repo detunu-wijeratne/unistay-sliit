@@ -24,7 +24,6 @@ export default function Meals() {
   const [plans, setPlans]         = useState([]);
   const [loading, setLoading]     = useState(true);
   const [search, setSearch]       = useState('');
-  const [category, setCategory]   = useState('all');
   const [cart, setCart]           = useState([]);
   const [showCart, setShowCart]   = useState(false);
   const [ordering, setOrdering]   = useState(false);
@@ -61,9 +60,7 @@ export default function Meals() {
     finally { setPosting(false); }
   };
 
-  const categories = ['all', ...new Set(plans.map(p => p.category).filter(Boolean))];
-  const filtered   = plans.filter(p => {
-    if (category !== 'all' && p.category !== category) return false;
+  const filtered = plans.filter(p => {
     if (search && !p.name.toLowerCase().includes(search.toLowerCase())) return false;
     return true;
   });
@@ -96,84 +93,104 @@ export default function Meals() {
   };
 
   return (
-    <div className="bg-slate-50 min-h-screen">
+    <div className="meals-page-wrapper">
+      {/* Hero background image with left white shadow fade */}
+      <div className="meals-hero-bg-overlay" />
+
       <Navbar/>
-      <section className="px-6 md:px-24 py-14 bg-white border-b border-slate-100">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8">
-          <div>
-            <h1 className="text-4xl font-extrabold text-slate-900 mb-2">Meal Plans</h1>
-            <p className="text-slate-500">Fresh, affordable meals from verified campus providers.</p>
+
+      {/* Header section - sits above the background */}
+      <section className="relative z-10 px-6 md:px-24 pt-16 pb-12">
+        {/* Title and Cart Row */}
+        <div className="flex justify-between items-start mb-12">
+          <div className="max-w-3xl">
+            <div className="inline-block px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-bold mb-4 border border-orange-200">
+              Exclusive Provider
+            </div>
+            <h1 className="text-4xl md:text-[2.75rem] font-bold text-[#1e3a8a] mb-4 leading-tight tracking-tight">
+              Campus Eats Menu
+            </h1>
+            <p className="text-slate-600 text-lg leading-relaxed max-w-2xl font-medium">
+              Order your daily meals or subscribe to a weekly plan.<br />
+              Fresh, hygienic, and delivered directly to your boarding place.
+            </p>
           </div>
+          
+          {/* My Cart button - far right */}
           <button onClick={() => setShowCart(true)}
-            className="relative flex items-center gap-2 px-5 py-3 text-white font-bold rounded-xl shadow transition hover:opacity-90"
+            className="relative flex items-center gap-2 px-6 py-3 text-white font-bold rounded-xl shadow-lg transition hover:opacity-90 hover:shadow-xl flex-shrink-0"
             style={{ background:'linear-gradient(135deg,#ea580c,#c2410c)' }}>
             <ShoppingCart className="w-5 h-5"/> My Cart
             {cartCount > 0 && <span className="absolute -top-2 -right-2 w-6 h-6 bg-white text-orange-600 text-xs font-extrabold rounded-full flex items-center justify-center shadow">{cartCount}</span>}
           </button>
         </div>
-        <div className="flex flex-col md:flex-row gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"/>
-            <input className="w-full pl-12 pr-4 py-3 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-400"
-              placeholder="Search meals..." value={search} onChange={e => setSearch(e.target.value)}/>
+
+        {/* Search bar - full width */}
+        <div className="meals-search-bar-container rounded-xl p-2 flex items-center w-full">
+          <div className="relative flex-1 px-4 py-2">
+            <Search className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-orange-500" />
+            <input
+              className="w-full pl-8 bg-transparent text-sm font-medium text-slate-700 outline-none py-2"
+              placeholder="Search for food (e.g. Rice, Noodles, Kottu, Pizza)..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
           </div>
-          <div className="flex gap-2 flex-wrap">
-            {categories.map(cat => (
-              <button key={cat} onClick={() => setCategory(cat)}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold capitalize transition ${cat===category?'text-white shadow':'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`}
-                style={cat===category?{background:'linear-gradient(135deg,#ea580c,#c2410c)'}:{}}>
-                {cat === 'all' ? 'All Items' : cat}
-              </button>
-            ))}
-          </div>
+          <button className="px-10 py-3 btn-primary-meals-orange text-white rounded-lg font-bold text-sm flex-shrink-0">
+            Find Food
+          </button>
         </div>
       </section>
 
       {ordered && (
-        <div className="mx-6 md:mx-24 mt-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-center gap-3">
+        <div className="relative z-10 mx-6 md:mx-24 mt-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-center gap-3">
           <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0"/>
           <div><p className="font-bold text-green-800">Order placed!</p><p className="text-sm text-green-600">Track it in <a href="/student/meals" className="underline font-bold">My Meals</a>.</p></div>
           <button onClick={() => setOrdered(false)} className="ml-auto text-green-400"><X className="w-4 h-4"/></button>
         </div>
       )}
 
-      <section className="px-6 md:px-24 py-12">
+      {/* Meal cards section - sits above the background */}
+      <section className="relative z-10 px-6 md:px-24 py-12 pb-20">
         {loading ? <p className="text-center text-slate-400 py-20">Loading meals...</p> : filtered.length === 0 ? (
           <div className="text-center py-20 text-slate-400"><Utensils className="w-12 h-12 mx-auto mb-4 opacity-30"/><p className="text-lg font-semibold">No meals available right now.</p></div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filtered.map((plan, idx) => {
-              const cartItem = cart.find(c => c.plan._id === plan._id);
-              return (
-                <div key={plan._id} className="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 hover:shadow-lg hover:-translate-y-0.5 transition duration-300 flex flex-col group">
-                  <div className="h-48 overflow-hidden relative cursor-pointer" onClick={() => openDetail(plan)}>
-                    <img src={plan.image || FALLBACK_IMGS[idx % FALLBACK_IMGS.length]} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt={plan.name}/>
-                    <span className={`absolute top-3 left-3 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg ${CATEGORY_COLORS[plan.category]||'bg-slate-100 text-slate-600'}`}>{plan.category}</span>
-                  </div>
-                  <div className="p-5 flex flex-col flex-1">
-                    <h4 className="font-bold text-slate-900 mb-1 cursor-pointer hover:text-orange-600" onClick={() => openDetail(plan)}>{plan.name}</h4>
-                    {plan.description && <p className="text-xs text-slate-500 mb-2 line-clamp-2">{plan.description}</p>}
-                    <p className="text-xs text-slate-400 mb-3">by <span className="font-semibold text-slate-600">{plan.provider?.firstName} {plan.provider?.lastName}</span></p>
-                    <button onClick={() => openDetail(plan)} className="text-xs text-orange-500 font-bold flex items-center gap-1 mb-3 hover:text-orange-700">
-                      <MessageCircle className="w-3 h-3"/> View details &amp; comments
-                    </button>
-                    <div className="mt-auto flex items-center justify-between">
-                      <span className="text-xl font-extrabold text-slate-900">LKR {plan.price?.toLocaleString()}</span>
-                      {cartItem ? (
-                        <div className="flex items-center gap-2">
-                          <button onClick={() => changeQty(plan._id,-1)} className="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center hover:bg-orange-200"><Minus className="w-4 h-4"/></button>
-                          <span className="font-extrabold w-5 text-center">{cartItem.qty}</span>
-                          <button onClick={() => changeQty(plan._id,1)} className="w-8 h-8 rounded-lg text-white flex items-center justify-center" style={{background:'linear-gradient(135deg,#ea580c,#c2410c)'}}><Plus className="w-4 h-4"/></button>
-                        </div>
-                      ) : (
-                        <button onClick={() => addToCart(plan)} className="px-4 py-2 text-white text-xs font-bold rounded-xl hover:opacity-90" style={{background:'linear-gradient(135deg,#ea580c,#c2410c)'}}>Add to Cart</button>
-                      )}
+          <>
+            <p className="text-slate-500 mb-6 font-medium">{filtered.length} meals found</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {filtered.map((plan, idx) => {
+                const cartItem = cart.find(c => c.plan._id === plan._id);
+                return (
+                  <div key={plan._id} className="meal-plan-card rounded-2xl overflow-hidden flex flex-col group">
+                    <div className="h-48 overflow-hidden relative cursor-pointer" onClick={() => openDetail(plan)}>
+                      <img src={plan.image || FALLBACK_IMGS[idx % FALLBACK_IMGS.length]} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt={plan.name}/>
+                      <span className={`absolute top-3 left-3 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg ${CATEGORY_COLORS[plan.category]||'bg-slate-100 text-slate-600'}`}>{plan.category}</span>
+                    </div>
+                    <div className="p-5 flex flex-col flex-1">
+                      <h4 className="font-bold text-slate-900 mb-1 cursor-pointer hover:text-orange-600" onClick={() => openDetail(plan)}>{plan.name}</h4>
+                      {plan.description && <p className="text-xs text-slate-500 mb-2 line-clamp-2">{plan.description}</p>}
+                      <p className="text-xs text-slate-400 mb-3">by <span className="font-semibold text-slate-600">{plan.provider?.firstName} {plan.provider?.lastName}</span></p>
+                      <button onClick={() => openDetail(plan)} className="text-xs text-orange-500 font-bold flex items-center gap-1 mb-3 hover:text-orange-700">
+                        <MessageCircle className="w-3 h-3"/> View details &amp; comments
+                      </button>
+                      <div className="mt-auto flex items-center justify-between">
+                        <span className="text-xl font-extrabold text-slate-900">LKR {plan.price?.toLocaleString()}</span>
+                        {cartItem ? (
+                          <div className="flex items-center gap-2">
+                            <button onClick={() => changeQty(plan._id,-1)} className="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center hover:bg-orange-200"><Minus className="w-4 h-4"/></button>
+                            <span className="font-extrabold w-5 text-center">{cartItem.qty}</span>
+                            <button onClick={() => changeQty(plan._id,1)} className="w-8 h-8 rounded-lg text-white flex items-center justify-center" style={{background:'linear-gradient(135deg,#ea580c,#c2410c)'}}><Plus className="w-4 h-4"/></button>
+                          </div>
+                        ) : (
+                          <button onClick={() => addToCart(plan)} className="px-4 py-2 text-white text-xs font-bold rounded-xl hover:opacity-90" style={{background:'linear-gradient(135deg,#ea580c,#c2410c)'}}>Add to Cart</button>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </section>
 

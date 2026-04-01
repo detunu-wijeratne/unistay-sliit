@@ -1,11 +1,67 @@
-/* Meals public page */
+/* ===== PAGE WRAPPER ===== */
+.meals-page-wrapper {
+  background-color: #f1f5f9;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ===== HERO BACKGROUND OVERLAY ===== */
+.meals-hero-bg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 750px;
+  z-index: 0;
+  background-image:
+    linear-gradient(90deg, #f1f5f9 0%, #f1f5f9 30%, rgba(241, 245, 249, 0.1) 90%),
+    linear-gradient(0deg, #f1f5f9 0%, rgba(241, 245, 249, 0.8) 20%, transparent 100%),
+    url('https://images.unsplash.com/photo-1615917124838-1af8a2aaae09');
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* ===== SEARCH BAR (glass effect) ===== */
+.meals-search-bar-container {
+  box-shadow:
+    0 15px 35px -5px rgba(0, 0, 0, 0.08),
+    0 10px 10px -5px rgba(0, 0, 0, 0.02);
+  backdrop-filter: blur(8px);
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+/* ===== FIND FOOD BUTTON (orange gradient) ===== */
+.btn-primary-meals-orange {
+  background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+  box-shadow: 0 4px 6px -1px rgba(234, 88, 12, 0.4);
+  transition: all 0.2s ease;
+}
+.btn-primary-meals-orange:hover {
+  background: linear-gradient(135deg, #c2410c 0%, #9a3412 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 10px -1px rgba(234, 88, 12, 0.5);
+}
+
+/* ===== MEAL CARDS ===== */
 .meal-plan-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.06),
+    0 4px 12px rgba(0, 0, 0, 0.04);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .meal-plan-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 20px 40px -12px rgba(0,0,0,0.15);
+  box-shadow:
+    0 20px 40px -12px rgba(0, 0, 0, 0.15),
+    0 8px 20px -8px rgba(0, 0, 0, 0.08);
 }
 
 .popular-badge {

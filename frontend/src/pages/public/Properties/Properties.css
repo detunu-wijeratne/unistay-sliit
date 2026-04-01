@@ -1,12 +1,72 @@
-/* Properties listing */
+/* ===== PAGE WRAPPER ===== */
+.properties-page-wrapper {
+  background-color: #f1f5f9;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ===== HERO BACKGROUND OVERLAY (unique name for properties) ===== */
+.properties-hero-bg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 750px;
+  z-index: 0;
+  background-image:
+    /* Left side white shadow fade */
+    linear-gradient(90deg, #f1f5f9 0%, #f1f5f9 30%, rgba(241, 245, 249, 0.1) 100%),
+    /* Bottom fade */
+    linear-gradient(0deg, #f1f5f9 0%, rgba(241, 245, 249, 0.8) 20%, transparent 100%),
+    /* The exact property image from HTML */
+    url('https://images.unsplash.com/photo-1613553507747-5f8d62ad5904');
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* ===== SEARCH BAR (glass effect) ===== */
+.properties-search-bar-container {
+  box-shadow:
+    0 15px 35px -5px rgba(0, 0, 0, 0.08),
+    0 10px 10px -5px rgba(0, 0, 0, 0.02);
+  backdrop-filter: blur(8px);
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+/* ===== PRIMARY BUTTON (gradient style from HTML) ===== */
+.btn-primary-properties {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.4);
+  transition: all 0.2s ease;
+}
+.btn-primary-properties:hover {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 10px -1px rgba(37, 99, 235, 0.5);
+}
+
+/* ===== PROPERTY CARDS ===== */
 .property-card {
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.06),
+    0 4px 12px rgba(0, 0, 0, 0.04);
   overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .property-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 20px 40px -12px rgba(0,0,0,0.15);
+  box-shadow:
+    0 20px 40px -12px rgba(0, 0, 0, 0.15),
+    0 8px 20px -8px rgba(0, 0, 0, 0.08);
 }
 
 .property-card .card-image {
