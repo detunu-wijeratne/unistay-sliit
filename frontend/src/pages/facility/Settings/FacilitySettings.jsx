@@ -25,22 +25,9 @@ const EMPTY_FORM = {
   joinDate: new Date().toISOString().slice(0,10)
 };
 
-// ── Input sanitizers (block invalid characters in real time) ────────────────
-
-/**
- * Strip digits from a name string — called on every keystroke.
- * Allows letters, spaces, hyphens, apostrophes.
- */
 const sanitizeName  = v => v.replace(/[0-9]/g, '');
-
-/**
- * Strip non-numeric / non-allowed chars from phone.
- * Allowed: digits, +, -, space. Hard cap: 10 digits max.
- */
 const sanitizePhone = v => {
-  // Remove anything that isn't a digit, +, -, or space
   let clean = v.replace(/[^\d\+\-\s]/g, '');
-  // Count only digits; if over 10, trim the excess digits from the right
   const digits = clean.replace(/\D/g, '');
   if (digits.length > 10) {
     let digitCount = 0;
@@ -51,25 +38,14 @@ const sanitizePhone = v => {
   }
   return clean;
 };
-
-/**
- * NIC: digits + optional trailing V/v only, max 10 characters total.
- * Format: up to 9 digits followed by an optional V.
- */
 const sanitizeNIC = v => {
-  // Strip anything that isn't a digit or V/v
   let clean = v.replace(/[^0-9Vv]/g, '');
-  // V is only valid as the last character; remove any V that isn't at the end
-  // Remove all V/v first, then append one V if the original ended with V
   const hasTrailingV = /[Vv]$/.test(clean);
-  clean = clean.replace(/[Vv]/g, '');           // remove all V/v
-  if (hasTrailingV) clean = clean + 'V';        // re-append one V at end
-  // Enforce max 10 chars (9 digits + V)
+  clean = clean.replace(/[Vv]/g, '');
+  if (hasTrailingV) clean = clean + 'V';
   if (clean.length > 10) clean = clean.slice(0, 10);
   return clean.toUpperCase();
 };
-
-// ── Field-level validators ──────────────────────────────────────────────────
 
 const STAFF_RULES = {
   firstName:  v => !v.trim() ? 'Required' : v.trim().length < 2 ? 'Min 2 characters' : '',
@@ -100,8 +76,6 @@ const validateAll = (rules, values) =>
       .filter(([, msg]) => msg)
   );
 
-// ── Shared UI helpers ───────────────────────────────────────────────────────
-
 const FieldMessage = ({ error, success }) => {
   if (error) return (
     <p className="text-xs text-red-500 mt-1 flex items-center gap-1 animate-fadeIn">
@@ -116,19 +90,12 @@ const FieldMessage = ({ error, success }) => {
   return null;
 };
 
-/**
- * Returns Tailwind border classes based on validation state.
- * touched=false → neutral, touched+error → red, touched+no error → green
- */
 const fieldCls = (field, errors, touched, baseClass = 'input-field') => {
   if (!touched?.[field]) return baseClass;
   if (errors?.[field])   return `${baseClass} border-red-400 focus:border-red-400 focus:ring-red-100`;
   return `${baseClass} border-emerald-400 focus:border-emerald-400 focus:ring-emerald-100`;
 };
 
-// ── Hooks ───────────────────────────────────────────────────────────────────
-
-/** Generic real-time validation hook */
 function useFormValidation(initialValues, rules) {
   const [values,  setValues]  = useState(initialValues);
   const [errors,  setErrors]  = useState({});
@@ -144,7 +111,6 @@ function useFormValidation(initialValues, rules) {
   const handleChange = useCallback((name, value) => {
     setValues(prev => {
       const next = { ...prev, [name]: value };
-      // Validate on change only if already touched
       if (touched[name]) validateField(name, value, next);
       return next;
     });
@@ -172,8 +138,6 @@ function useFormValidation(initialValues, rules) {
   return { values, errors, touched, handleChange, handleBlur, validateAllFields, reset, setValues };
 }
 
-// ── Main component ──────────────────────────────────────────────────────────
-
 export default function FacilitySettings() {
   const { user, login } = useAuth();
   const [activeTab,    setActiveTab]    = useState('profile');
@@ -183,19 +147,18 @@ export default function FacilitySettings() {
   const [showAddForm,  setShowAddForm]  = useState(false);
   const [saving,       setSaving]       = useState(false);
   const [viewMember,   setViewMember]   = useState(null);
+  const [editMember,   setEditMember]   = useState(null);
+  const [editSaving,   setEditSaving]   = useState(false);
   const [notifs, setNotifs] = useState({ email: true, sms: true, urgentJobs: true, staffUpdates: true, reports: false });
   const [deleteConfirm, setDeleteConfirm] = useState('');
 
-  // Profile form
   const profile = useFormValidation(
     { firstName: user?.firstName || '', lastName: user?.lastName || '', businessName: user?.businessName || '', phone: '', services: 'Maintenance, Cleaning, Laundry' },
     PROFILE_RULES
   );
 
-  // Staff form
   const staffFormHook = useFormValidation(EMPTY_FORM, STAFF_RULES);
 
-  // Password form (manual – three separate fields with cross-field validation)
   const [pwValues,  setPwValues]  = useState({ current:'', new:'', confirm:'' });
   const [pwErrors,  setPwErrors]  = useState({});
   const [pwTouched, setPwTouched] = useState({});
@@ -206,7 +169,6 @@ export default function FacilitySettings() {
       if (pwTouched[name]) {
         const msg = PASSWORD_RULES[name](value, next);
         setPwErrors(e => ({ ...e, [name]: msg || undefined }));
-        // Re-validate confirm when new changes
         if (name === 'new' && pwTouched.confirm) {
           const confirmMsg = PASSWORD_RULES.confirm(next.confirm, next);
           setPwErrors(e => ({ ...e, confirm: confirmMsg || undefined }));
@@ -225,15 +187,11 @@ export default function FacilitySettings() {
   const pwFieldCls = (name) => fieldCls(name, pwErrors, pwTouched);
   const isValid    = (err, touch, name) => touch?.[name] && !err?.[name];
 
-  // ── Staff loading ──────────────────────────────────────────────────────
-
   useEffect(() => {
     if (activeTab === 'staff') {
       staffAPI.getAll().then(r => setStaff(r.data.data || [])).catch(() => {});
     }
   }, [activeTab]);
-
-  // ── Handlers ──────────────────────────────────────────────────────────
 
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
@@ -274,7 +232,6 @@ export default function FacilitySettings() {
 
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
-    // Touch all fields
     setPwTouched({ current: true, new: true, confirm: true });
     const errs = {
       current: PASSWORD_RULES.current(pwValues.current, pwValues) || undefined,
@@ -302,14 +259,12 @@ export default function FacilitySettings() {
     } catch { toast.error('Failed to remove'); }
   };
 
-  // Helpers for emergency contact (nested field, not in hook)
   const setEC = (field, value) =>
     staffFormHook.setValues(prev => ({
       ...prev,
       emergencyContact: { ...prev.emergencyContact, [field]: value }
     }));
 
-  // Emergency contact validation state
   const [ecErrors,  setECErrors]  = useState({});
   const [ecTouched, setECTouched] = useState({});
 
@@ -323,8 +278,6 @@ export default function FacilitySettings() {
     const msg = EC_RULES[field]?.(value) || '';
     setECErrors(prev => ({ ...prev, [field]: msg || undefined }));
   };
-
-  // ── Render ─────────────────────────────────────────────────────────────
 
   return (
     <DashboardLayout navItems={navItems} accentColor="teal">
@@ -490,7 +443,6 @@ export default function FacilitySettings() {
                     <button onClick={() => { setShowAddForm(false); staffFormHook.reset(); setECErrors({}); setECTouched({}); }} className="text-slate-400 hover:text-slate-600"><X className="w-5 h-5"/></button>
                   </div>
                   <form onSubmit={handleAddStaff} noValidate className="space-y-4">
-                    {/* Name row */}
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="input-label">First Name <span className="text-red-500">*</span></label>
@@ -522,7 +474,6 @@ export default function FacilitySettings() {
                       </div>
                     </div>
 
-                    {/* Email */}
                     <div>
                       <label className="input-label">Email <span className="text-red-500">*</span></label>
                       <input
@@ -539,10 +490,9 @@ export default function FacilitySettings() {
                       />
                     </div>
 
-                    {/* Phone + NIC */}
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="input-label">Phone <span className="text-red-500">*</span> <span className="text-slate-400 font-normal text-xs">(max 10 digits)</span></label>
+                        <label className="input-label">Phone <span className="text-red-500">*</span></label>
                         <input
                           className={fieldCls('phone', staffFormHook.errors, staffFormHook.touched)}
                           value={staffFormHook.values.phone}
@@ -557,7 +507,7 @@ export default function FacilitySettings() {
                         />
                       </div>
                       <div>
-                        <label className="input-label">NIC / ID <span className="text-red-500">*</span> <span className="text-slate-400 font-normal text-xs">(9 digits + V)</span></label>
+                        <label className="input-label">NIC / ID <span className="text-red-500">*</span></label>
                         <input
                           className={fieldCls('nic', staffFormHook.errors, staffFormHook.touched)}
                           value={staffFormHook.values.nic}
@@ -573,7 +523,6 @@ export default function FacilitySettings() {
                       </div>
                     </div>
 
-                    {/* Role */}
                     <div>
                       <label className="input-label">Role <span className="text-red-500">*</span></label>
                       <select className="input-field" value={staffFormHook.values.role} onChange={e => staffFormHook.handleChange('role', e.target.value)}>
@@ -581,7 +530,6 @@ export default function FacilitySettings() {
                       </select>
                     </div>
 
-                    {/* Join Date */}
                     <div>
                       <label className="input-label">Join Date</label>
                       <input type="date" className="input-field" value={staffFormHook.values.joinDate}
@@ -589,7 +537,6 @@ export default function FacilitySettings() {
                         onChange={e => staffFormHook.handleChange('joinDate', e.target.value)}/>
                     </div>
 
-                    {/* Address */}
                     <div>
                       <label className="input-label">Address</label>
                       <input
@@ -605,13 +552,9 @@ export default function FacilitySettings() {
                       />
                     </div>
 
-                    {/* Emergency Contact */}
                     <div className="p-4 bg-white rounded-xl border border-slate-200">
-                      <p className="text-xs font-bold text-slate-500 mb-3">
-                        Emergency Contact <span className="font-normal text-slate-400">(optional)</span>
-                      </p>
+                      <p className="text-xs font-bold text-slate-500 mb-3">Emergency Contact <span className="font-normal text-slate-400">(optional)</span></p>
                       <div className="grid grid-cols-3 gap-3">
-                        {/* EC Name — no numbers */}
                         <div>
                           <label className="input-label text-xs">Name</label>
                           <input
@@ -621,21 +564,11 @@ export default function FacilitySettings() {
                             onChange={e => { setEC('name', sanitizeName(e.target.value)); validateEC('name', sanitizeName(e.target.value)); }}
                             onBlur={() => { setECTouched(p => ({...p, name: true})); validateEC('name', staffFormHook.values.emergencyContact.name); }}
                           />
-                          {ecTouched.name && ecErrors.name && (
-                            <p className="text-xs text-red-500 mt-1 flex items-center gap-1 animate-fadeIn">
-                              <AlertCircle className="w-3 h-3 flex-shrink-0"/>{ecErrors.name}
-                            </p>
-                          )}
-                          {ecTouched.name && !ecErrors.name && staffFormHook.values.emergencyContact.name && (
-                            <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1 animate-fadeIn">
-                              <CheckCircle2 className="w-3 h-3 flex-shrink-0"/>✓
-                            </p>
-                          )}
+                          {ecTouched.name && ecErrors.name && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3"/>{ecErrors.name}</p>}
+                          {ecTouched.name && !ecErrors.name && staffFormHook.values.emergencyContact.name && <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1"><CheckCircle2 className="w-3 h-3"/>✓</p>}
                         </div>
-
-                        {/* EC Phone — digits only, max 10 */}
                         <div>
-                          <label className="input-label text-xs">Phone <span className="text-slate-400 font-normal">(max 10)</span></label>
+                          <label className="input-label text-xs">Phone</label>
                           <input
                             className={`input-field text-sm ${ecTouched.phone && ecErrors.phone ? 'border-red-400' : ecTouched.phone && !ecErrors.phone && staffFormHook.values.emergencyContact.phone ? 'border-emerald-400' : ''}`}
                             placeholder="+94 77 000 0000"
@@ -644,19 +577,9 @@ export default function FacilitySettings() {
                             onChange={e => { const v = sanitizePhone(e.target.value); setEC('phone', v); validateEC('phone', v); }}
                             onBlur={() => { setECTouched(p => ({...p, phone: true})); validateEC('phone', staffFormHook.values.emergencyContact.phone); }}
                           />
-                          {ecTouched.phone && ecErrors.phone && (
-                            <p className="text-xs text-red-500 mt-1 flex items-center gap-1 animate-fadeIn">
-                              <AlertCircle className="w-3 h-3 flex-shrink-0"/>{ecErrors.phone}
-                            </p>
-                          )}
-                          {ecTouched.phone && !ecErrors.phone && staffFormHook.values.emergencyContact.phone && (
-                            <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1 animate-fadeIn">
-                              <CheckCircle2 className="w-3 h-3 flex-shrink-0"/>{staffFormHook.values.emergencyContact.phone.replace(/\D/g,'').length}/10
-                            </p>
-                          )}
+                          {ecTouched.phone && ecErrors.phone && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3"/>{ecErrors.phone}</p>}
+                          {ecTouched.phone && !ecErrors.phone && staffFormHook.values.emergencyContact.phone && <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1"><CheckCircle2 className="w-3 h-3"/>{staffFormHook.values.emergencyContact.phone.replace(/\D/g,'').length}/10</p>}
                         </div>
-
-                        {/* EC Relation — no numbers */}
                         <div>
                           <label className="input-label text-xs">Relation</label>
                           <input
@@ -666,28 +589,14 @@ export default function FacilitySettings() {
                             onChange={e => { setEC('relation', sanitizeName(e.target.value)); validateEC('relation', sanitizeName(e.target.value)); }}
                             onBlur={() => { setECTouched(p => ({...p, relation: true})); validateEC('relation', staffFormHook.values.emergencyContact.relation); }}
                           />
-                          {ecTouched.relation && ecErrors.relation && (
-                            <p className="text-xs text-red-500 mt-1 flex items-center gap-1 animate-fadeIn">
-                              <AlertCircle className="w-3 h-3 flex-shrink-0"/>{ecErrors.relation}
-                            </p>
-                          )}
-                          {ecTouched.relation && !ecErrors.relation && staffFormHook.values.emergencyContact.relation && (
-                            <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1 animate-fadeIn">
-                              <CheckCircle2 className="w-3 h-3 flex-shrink-0"/>✓
-                            </p>
-                          )}
+                          {ecTouched.relation && ecErrors.relation && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3"/>{ecErrors.relation}</p>}
+                          {ecTouched.relation && !ecErrors.relation && staffFormHook.values.emergencyContact.relation && <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1"><CheckCircle2 className="w-3 h-3"/>✓</p>}
                         </div>
                       </div>
                     </div>
 
-                    {/* Notes */}
                     <div>
-                      <label className="input-label">
-                        Notes
-                        <span className="ml-1 text-slate-400 font-normal">
-                          ({staffFormHook.values.notes.length}/500)
-                        </span>
-                      </label>
+                      <label className="input-label">Notes <span className="ml-1 text-slate-400 font-normal">({staffFormHook.values.notes.length}/500)</span></label>
                       <textarea className="input-field h-16 resize-none text-sm"
                         value={staffFormHook.values.notes}
                         onChange={e => staffFormHook.handleChange('notes', e.target.value)}
@@ -723,7 +632,6 @@ export default function FacilitySettings() {
                     <button onClick={() => setViewMember(null)} className="text-slate-400 hover:text-slate-600"><X className="w-5 h-5"/></button>
                   </div>
 
-                  {/* Status changer */}
                   <div className="flex items-center gap-2 mb-4 p-3 bg-white rounded-xl border border-slate-200">
                     <span className="text-xs font-bold text-slate-500 mr-1">Status:</span>
                     {[
@@ -731,8 +639,7 @@ export default function FacilitySettings() {
                       { value: 'on_leave', label: 'On Leave', color: 'bg-orange-100 text-orange-700 border-orange-200 hover:bg-orange-200' },
                       { value: 'inactive', label: 'Inactive', color: 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200' },
                     ].map(opt => (
-                      <button
-                        key={opt.value}
+                      <button key={opt.value}
                         onClick={async () => {
                           try {
                             await staffAPI.update(viewMember._id, { status: opt.value });
@@ -741,11 +648,7 @@ export default function FacilitySettings() {
                             toast.success(`Status changed to ${opt.label}`);
                           } catch { toast.error('Failed to update status'); }
                         }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all
-                          ${viewMember.status === opt.value
-                            ? `${opt.color} ring-2 ring-offset-1 ring-current`
-                            : `${opt.color} opacity-60`}`}
-                      >
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${viewMember.status === opt.value ? `${opt.color} ring-2 ring-offset-1 ring-current` : `${opt.color} opacity-60`}`}>
                         {opt.label}
                       </button>
                     ))}
@@ -775,15 +678,104 @@ export default function FacilitySettings() {
                     )}
                   </div>
 
-                  {/* Remove from inside view */}
-                  <div className="mt-4 pt-4 border-t border-teal-200">
+                  <div className="mt-4 pt-4 border-t border-teal-200 flex items-center justify-between">
                     <button
                       onClick={() => { removeStaff(viewMember._id, `${viewMember.firstName} ${viewMember.lastName}`); setViewMember(null); }}
                       className="text-xs text-red-500 hover:text-red-700 font-bold flex items-center gap-1 transition-colors">
                       <Trash2 className="w-3.5 h-3.5"/> Remove Staff Member
                     </button>
+                    <button
+                      onClick={() => setEditMember({ ...viewMember })}
+                      className="text-xs text-teal-600 hover:text-teal-800 font-bold flex items-center gap-1 transition-colors">
+                      ✏️ Edit Details
+                    </button>
                   </div>
                 </div>
+              )}
+
+              {/* Edit Staff Modal */}
+              {editMember && (
+                <>
+                  <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100]" onClick={() => setEditMember(null)} />
+                  <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[200] w-full max-w-lg bg-white rounded-2xl shadow-2xl p-6 max-h-[90vh] overflow-y-auto">
+                    <div className="flex justify-between items-center mb-5">
+                      <h4 className="font-bold text-slate-800 text-lg">Edit Staff Member</h4>
+                      <button onClick={() => setEditMember(null)} className="text-slate-400 hover:text-slate-600"><X className="w-5 h-5"/></button>
+                    </div>
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="input-label">First Name</label>
+                          <input className="input-field" value={editMember.firstName}
+                            onChange={e => setEditMember(p => ({ ...p, firstName: sanitizeName(e.target.value) }))}/>
+                        </div>
+                        <div>
+                          <label className="input-label">Last Name</label>
+                          <input className="input-field" value={editMember.lastName}
+                            onChange={e => setEditMember(p => ({ ...p, lastName: sanitizeName(e.target.value) }))}/>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="input-label">Email</label>
+                        <input type="email" className="input-field" value={editMember.email}
+                          onChange={e => setEditMember(p => ({ ...p, email: e.target.value }))}/>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="input-label">Phone</label>
+                          <input className="input-field" value={editMember.phone}
+                            onChange={e => setEditMember(p => ({ ...p, phone: sanitizePhone(e.target.value) }))}/>
+                        </div>
+                        <div>
+                          <label className="input-label">NIC</label>
+                          <input className="input-field" value={editMember.nic}
+                            onChange={e => setEditMember(p => ({ ...p, nic: sanitizeNIC(e.target.value) }))}
+                            maxLength={10}/>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="input-label">Role</label>
+                        <select className="input-field" value={editMember.role}
+                          onChange={e => setEditMember(p => ({ ...p, role: e.target.value }))}>
+                          {ROLES.map(r => <option key={r} value={r} className="capitalize">{r}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="input-label">Address</label>
+                        <input className="input-field" value={editMember.address || ''}
+                          onChange={e => setEditMember(p => ({ ...p, address: e.target.value }))}/>
+                      </div>
+                      <div>
+                        <label className="input-label">Notes</label>
+                        <textarea className="input-field h-16 resize-none text-sm" value={editMember.notes || ''}
+                          onChange={e => setEditMember(p => ({ ...p, notes: e.target.value }))}
+                          maxLength={500}/>
+                      </div>
+                      <div className="flex gap-3 pt-2">
+                        <button
+                          disabled={editSaving}
+                          onClick={async () => {
+                            setEditSaving(true);
+                            try {
+                              const r = await staffAPI.update(editMember._id, editMember);
+                              setStaff(prev => prev.map(s => s._id === editMember._id ? r.data.data : s));
+                              setViewMember(r.data.data);
+                              toast.success('Staff details updated!');
+                              setEditMember(null);
+                            } catch { toast.error('Failed to update'); }
+                            finally { setEditSaving(false); }
+                          }}
+                          className="flex-1 py-2.5 text-white rounded-lg font-bold text-sm disabled:opacity-60" style={accentStyle}>
+                          {editSaving ? 'Saving...' : 'Save Changes'}
+                        </button>
+                        <button onClick={() => setEditMember(null)}
+                          className="px-5 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-lg text-sm font-bold">
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </>
               )}
 
               {/* Staff list */}
@@ -792,21 +784,22 @@ export default function FacilitySettings() {
                   <p className="text-sm text-slate-400 text-center py-8">No staff members yet. Click "+ Add Staff" to get started.</p>
                 )}
                 {staff.map(s => (
-                  <div key={s._id} className="flex items-center gap-4 p-4 bg-white/60 rounded-xl border border-white">
+                  <div key={s._id} className="flex items-center gap-4 p-4 bg-white rounded-xl border border-slate-200 shadow-sm">
                     <div className="w-11 h-11 rounded-full flex items-center justify-center font-bold text-sm text-white flex-shrink-0" style={accentStyle}>
                       {s.firstName?.[0]}{s.lastName?.[0]}
                     </div>
-                    <div className="flex-1">
+                    <div className="flex-1 min-w-0">
                       <p className="font-bold text-slate-800">{s.firstName} {s.lastName}</p>
                       <p className="text-xs text-slate-500 capitalize">{s.role}</p>
                     </div>
-                    <span className={`text-xs font-bold px-2 py-1 rounded-full ${
+                    <span className={`text-xs font-bold px-2 py-1 rounded-full whitespace-nowrap ${
                       s.status === 'active'   ? 'bg-green-100 text-green-700' :
                       s.status === 'on_leave' ? 'bg-orange-100 text-orange-700' :
                                                 'bg-slate-100 text-slate-600'}`}>
                       {s.status?.replace('_',' ')}
                     </span>
-                    <button onClick={() => { setViewMember(s); setShowAddForm(false); }} className="text-xs text-teal-600 hover:underline font-bold">View</button>
+                    <button onClick={() => { setViewMember(s); setShowAddForm(false); }}
+                      className="text-xs text-teal-600 hover:underline font-bold whitespace-nowrap">View</button>
                   </div>
                 ))}
               </div>
@@ -836,7 +829,6 @@ export default function FacilitySettings() {
                     error={pwTouched.new && pwErrors.new}
                     success={pwTouched.new && !pwErrors.new && pwValues.new ? 'Strong enough' : ''}
                   />
-                  {/* Strength bar */}
                   {pwValues.new && (
                     <div className="mt-2">
                       <div className="flex gap-1 h-1">
@@ -909,9 +901,7 @@ export default function FacilitySettings() {
                 </ul>
               </div>
               <div className="mb-4">
-                <label className="input-label">
-                  Type <span className="font-mono font-bold text-red-600">DELETE</span> to confirm
-                </label>
+                <label className="input-label">Type <span className="font-mono font-bold text-red-600">DELETE</span> to confirm</label>
                 <input
                   className={`input-field border-red-200 ${deleteConfirm === 'DELETE' ? 'border-red-500' : ''}`}
                   placeholder="DELETE"
