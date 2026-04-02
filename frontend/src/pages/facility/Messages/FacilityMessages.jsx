@@ -96,6 +96,7 @@ export default function FacilityMessages() {
 
   return (
     <DashboardLayout navItems={navItems} accentColor="teal">
+      <div className="facility-messages-bg">
       <div className="flex gap-6 h-[calc(100vh-10rem)]">
 
         {/* Inbox list */}
@@ -236,6 +237,7 @@ export default function FacilityMessages() {
             </>
           )}
         </div>
+      </div>
       </div>
     </DashboardLayout>
   );

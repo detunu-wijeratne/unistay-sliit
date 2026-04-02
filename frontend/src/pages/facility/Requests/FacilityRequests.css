@@ -1,4 +1,17 @@
 /* Facility requests */
+.facility-requests-bg {
+  min-height: calc(100vh - 80px);
+  width: calc(100% + 48px);
+  margin: -24px;
+  padding: 24px;
+  background:
+    linear-gradient(135deg, rgba(219, 234, 254, 0.45) 0%, rgba(241, 245, 249, 0.45) 100%),
+    url('c:\Users\Pasindu\Desktop\rostrevor-college-boarding-house-refurbishment-sa-woodforde-shape-australia_4-1400x933.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
 .request-row { transition: background 0.15s ease; }
 .request-row:hover { background: rgba(255,255,255,0.5); }
 .request-row.high { background: rgba(239,68,68,0.04); }

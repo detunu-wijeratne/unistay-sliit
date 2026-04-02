@@ -414,6 +414,7 @@ export default function FacilityReports() {
 
   return (
     <DashboardLayout navItems={navItems} accentColor="teal">
+      <div className="facility-reports-bg">
       <div className="flex justify-between items-center mb-8">
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900">Performance Report</h1>
@@ -583,6 +584,7 @@ export default function FacilityReports() {
           </div>
         </>
       )}
+      </div>
     </DashboardLayout>
   );
 }
