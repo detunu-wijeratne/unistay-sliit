@@ -1,15 +1,117 @@
-/* Contact page */
-.contact-form input:focus,
-.contact-form textarea:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+/* ─────────────────────────────────────────
+   CONTACT PAGE — ROOT & BACKGROUND
+───────────────────────────────────────── */
+.contact-page-root {
+  position: relative;
+  min-height: 100vh;
+  background-color: #f1f5f9; /* slate-100, same as HTML */
+  overflow-x: hidden;
 }
 
+/* Hero background overlay — mirrors the HTML contactus version exactly */
+.contact-hero-bg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 800px;
+  z-index: 0;
+  background-image:
+    linear-gradient(20deg, #f1f5f9 0%, #f1f5f9 30%, rgba(241, 245, 249, 0.1) 100%),
+    linear-gradient(0deg, #f1f5f9 0%, rgba(241, 245, 249, 0.8) 20%, transparent 100%),
+    url('https://images.unsplash.com/photo-1724069814134-ec8ccd70db81');
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+
+/* ─────────────────────────────────────────
+   GLASS PANEL
+───────────────────────────────────────── */
+.contact-glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 1);
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.05);
+}
+
+/* ─────────────────────────────────────────
+   FORM INPUTS — matches .form-input in HTML
+───────────────────────────────────────── */
+.contact-form-input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #1e293b;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.contact-form-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  background-color: white;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.contact-form-textarea {
+  height: 8rem;
+  resize: none;
+}
+
+/* ─────────────────────────────────────────
+   SEND BUTTON — blue gradient
+───────────────────────────────────────── */
+.contact-btn-gradient {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.4);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.contact-btn-gradient:hover:not(:disabled) {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 10px -1px rgba(37, 99, 235, 0.5);
+}
+
+/* ─────────────────────────────────────────
+   INFO ICON BOXES
+───────────────────────────────────────── */
+.contact-info-icon-box {
+  background-color: #eff6ff; /* blue-50 */
+  color: #2563eb;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ─────────────────────────────────────────
+   CONTACT CARDS (email / phone)
+───────────────────────────────────────── */
 .contact-card {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .contact-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 20px -6px rgba(0,0,0,0.1);
+  box-shadow: 0 10px 20px -6px rgba(0, 0, 0, 0.1);
+}
+
+/* ─────────────────────────────────────────
+   FAQ CARDS
+───────────────────────────────────────── */
+.contact-faq-card {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
 }

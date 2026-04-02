@@ -1,11 +1,113 @@
-/* About page */
+/* ─────────────────────────────────────────
+   ABOUT PAGE — ROOT & BACKGROUND
+───────────────────────────────────────── */
+.about-page-root {
+  position: relative;
+  min-height: 100vh;
+  background-color: #f1f5f9; /* slate-100, same as HTML */
+  overflow-x: hidden;
+}
+
+/* Hero background overlay — mirrors the HTML version exactly */
+.hero-bg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 800px;
+  z-index: 0;
+  background-image:
+    linear-gradient(0deg, #f1f5f9 0%, #f1f5f9 30%, rgba(241, 245, 249, 0.1) 100%),
+    linear-gradient(0deg, #f1f5f9 0%, rgba(241, 245, 249, 0.8) 20%, transparent 1%),
+    url('https://images.unsplash.com/photo-1565953522043-baea26b83b7e');
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+
+/* ─────────────────────────────────────────
+   GLASS PANEL
+───────────────────────────────────────── */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 1);
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.05);
+}
+
+/* ─────────────────────────────────────────
+   GRADIENT TEXT
+───────────────────────────────────────── */
+.text-gradient {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─────────────────────────────────────────
+   STATS BAR
+───────────────────────────────────────── */
+.stats-bar {
+  background: linear-gradient(to right, #1e3a8a, #2563eb);
+}
+
+/* Divider lines between stat columns */
+.stats-dividers > div + div {
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+@media (max-width: 768px) {
+  .stats-dividers > div + div {
+    border-left: none;
+  }
+}
+
+/* ─────────────────────────────────────────
+   MISSION SECTION HELPERS
+───────────────────────────────────────── */
+.mission-icon-box {
+  background-color: #dbeafe; /* blue-100 */
+  color: #2563eb;             /* blue-600 */
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  flex-shrink: 0;
+}
+
+.mission-img-glow {
+  position: absolute;
+  inset: -1rem;
+  background: rgba(37, 99, 235, 0.1);
+  border-radius: 1rem;
+  filter: blur(24px);
+  transform: rotate(3deg);
+  z-index: 0;
+}
+
+/* ─────────────────────────────────────────
+   VALUES SECTION
+───────────────────────────────────────── */
+.value-icon-box {
+  background-color: #eff6ff; /* blue-50 */
+  color: #2563eb;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─────────────────────────────────────────
+   TEAM CARDS
+───────────────────────────────────────── */
 .team-card {
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .team-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 32px -8px rgba(0,0,0,0.12);
+  box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.12);
 }
 
 .team-card img {
