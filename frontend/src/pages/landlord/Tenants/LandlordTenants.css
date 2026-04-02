@@ -1,10 +1,34 @@
 /* Landlord tenants */
-.tenant-row { transition: background 0.15s ease; }
-.tenant-row:hover { background: rgba(255,255,255,0.6); }
+.landlord-tenants-bg {
+  min-height: calc(100vh - 80px);
+  width: calc(100% + 48px);
+  margin: -24px;
+  padding: 24px;
+  background:
+    linear-gradient(135deg, rgba(219, 234, 254, 0.4) 0%, rgba(241, 245, 249, 0.4) 100%),
+    url('https://images.unsplash.com/photo-1613553507747-5f8d62ad5904');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.tenant-row {
+  transition: background 0.15s ease;
+}
+
+.tenant-row:hover {
+  background: rgba(255,255,255,0.6);
+}
+
 .avatar-initials {
-  width: 36px; height: 36px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 700; font-size: 12px;
-  background: linear-gradient(135deg,#6366f1,#4f46e5);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
   color: white;
 }

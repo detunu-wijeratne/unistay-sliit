@@ -1,7 +1,33 @@
 /* Landlord bookings */
-.booking-row { transition: background 0.15s ease; }
-.booking-row:hover { background: rgba(255,255,255,0.6); }
-.booking-row.pending { border-left: 3px solid #f59e0b; }
-.action-btn { transition: transform 0.1s ease; }
-.action-btn:active { transform: scale(0.95); }
+.landlord-bookings-bg {
+  min-height: calc(100vh - 80px);
+  width: calc(100% + 48px);
+  margin: -24px;
+  padding: 24px;
+  background:
+    linear-gradient(135deg, rgba(219, 234, 254, 0.4) 0%, rgba(241, 245, 249, 0.4) 100%),
+    url('https://images.unsplash.com/photo-1613553507747-5f8d62ad5904');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
 
+.booking-row {
+  transition: background 0.15s ease;
+}
+
+.booking-row:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.booking-row.pending {
+  border-left: 3px solid #f59e0b;
+}
+
+.action-btn {
+  transition: transform 0.1s ease;
+}
+
+.action-btn:active {
+  transform: scale(0.95);
+}

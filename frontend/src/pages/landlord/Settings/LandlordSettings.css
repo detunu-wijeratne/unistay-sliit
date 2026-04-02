@@ -1,4 +1,29 @@
 /* Landlord settings */
-.settings-panel { animation: fadeIn 0.3s ease both; }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-.danger-zone { border: 1px solid #fca5a5; background: #fef2f2; border-radius: 12px; padding: 20px; }
+.landlord-settings-bg {
+  min-height: calc(100vh - 80px);
+  width: calc(100% + 48px);
+  margin: -24px;
+  padding: 24px;
+  background:
+    linear-gradient(135deg, rgba(219, 234, 254, 0.4) 0%, rgba(241, 245, 249, 0.4) 100%),
+    url('https://images.unsplash.com/photo-1613553507747-5f8d62ad5904');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.settings-panel {
+  animation: fadeIn 0.3s ease both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.danger-zone {
+  border: 1px solid #fca5a5;
+  background: #fef2f2;
+  border-radius: 12px;
+  padding: 20px;
+}
