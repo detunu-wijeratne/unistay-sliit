@@ -1,5 +1,43 @@
 /* Landlord messages */
-.chat-bubble-sent { animation: slideInRight 0.2s ease both; }
-.chat-bubble-received { animation: slideInLeft 0.2s ease both; }
-@keyframes slideInRight { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
-@keyframes slideInLeft  { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+.landlord-messages-bg {
+  min-height: calc(100vh - 80px);
+  width: calc(100% + 48px);
+  margin: -24px;
+  padding: 24px;
+  background:
+    linear-gradient(135deg, rgba(219, 234, 254, 0.4) 0%, rgba(241, 245, 249, 0.4) 100%),
+    url('https://images.unsplash.com/photo-1613553507747-5f8d62ad5904');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.chat-bubble-sent {
+  animation: slideInRight 0.2s ease both;
+}
+
+.chat-bubble-received {
+  animation: slideInLeft 0.2s ease both;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

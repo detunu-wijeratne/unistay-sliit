@@ -1,6 +1,40 @@
 /* Landlord properties */
-.property-grid-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
-.property-grid-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px -8px rgba(0,0,0,0.12); }
-.property-grid-card img { transition: transform 0.4s ease; }
-.property-grid-card:hover img { transform: scale(1.05); }
-.occupancy-bar { transition: width 0.6s ease; }
+.landlord-properties-bg {
+  min-height: calc(100vh - 80px);
+  width: calc(100% + 48px);
+  margin: -24px;
+  padding: 24px;
+  background:
+    linear-gradient(135deg, rgba(219, 234, 254, 0.4) 0%, rgba(241, 245, 249, 0.4) 100%),
+    url('https://images.unsplash.com/photo-1613553507747-5f8d62ad5904');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.property-grid-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.property-grid-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.12);
+}
+
+.property-grid-card img {
+  transition: transform 0.4s ease;
+}
+
+.property-grid-card:hover img {
+  transform: scale(1.05);
+}
+
+.occupancy-bar {
+  transition: width 0.6s ease;
+}
+
+.add-property-card {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
