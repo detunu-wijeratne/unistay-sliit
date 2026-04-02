@@ -105,7 +105,7 @@ const updateRequestStatus = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Request not found' });
     }
 
-    // Email — status 'assigned' වෙලා assignedTo තියෙනවා නම් යවන්න
+    //Email — Send if status is 'assigned' and assignedTo is present.
     if (req.body.status === 'assigned' && req.body.assignedTo) {
       try {
         const staff = await Staff.findById(req.body.assignedTo);
