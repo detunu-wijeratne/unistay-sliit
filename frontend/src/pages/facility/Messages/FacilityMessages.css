@@ -1,4 +1,17 @@
 /* Facility messages */
+.facility-messages-bg {
+  min-height: calc(100vh - 80px);
+  width: calc(100% + 48px);
+  margin: -24px;
+  padding: 24px;
+  background:
+    linear-gradient(135deg, rgba(219, 234, 254, 0.45) 0%, rgba(241, 245, 249, 0.45) 100%),
+    url('c:\Users\Pasindu\Desktop\rostrevor-college-boarding-house-refurbishment-sa-woodforde-shape-australia_4-1400x933.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
 .chat-bubble-sent { animation: slideInRight 0.2s ease both; }
 .chat-bubble-received { animation: slideInLeft 0.2s ease both; }
 @keyframes slideInRight { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
