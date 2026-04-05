@@ -4,17 +4,27 @@ import { LayoutDashboard, BookOpen, Utensils, CreditCard, Sparkles, Shirt, Wrenc
 import DashboardLayout from 'components/layout/DashboardLayout/DashboardLayout';
 import { serviceAPI } from 'services/api';
 import toast from 'react-hot-toast';
+import dash from 'assets/icons/pdash.png';
+import booking from 'assets/icons/bookings.png';
+import orders from 'assets/icons/orders.png';
+import payment from 'assets/icons/ppayment.png';
+import cleaning from 'assets/icons/cleaning.png';
+import laundry from 'assets/icons/laundry.png';
+import maintain from 'assets/icons/maintain.png';
+import message from 'assets/icons/pmessage.png';
+import setting from 'assets/icons/psettings.png';
+
 
 const navItems = [
-  { to:'/student/dashboard',    label:'Dashboard',   icon:LayoutDashboard },
-  { to:'/student/booking',      label:'My Booking',  icon:BookOpen },
-  { to:'/student/meals',        label:'Meal Orders', icon:Utensils },
-  { to:'/student/payments',     label:'Payments',    icon:CreditCard },
-  { to:'/student/cleaning',     label:'Cleaning',    icon:Sparkles },
-  { to:'/student/laundry',      label:'Laundry',     icon:Shirt },
-  { to:'/student/maintenance',  label:'Maintenance', icon:Wrench },
-  { to:'/student/messages',     label:'Messages',    icon:MessageSquare },
-  { to:'/student/settings',     label:'Settings',    icon:Settings },
+  { to: '/student/dashboard', label: 'Dashboard', icon: dash },
+  { to: '/student/booking', label: 'My Booking', icon: booking },
+  { to: '/student/meals', label: 'Meal Orders', icon: orders },
+  { to: '/student/payments', label: 'Payments', icon: payment },
+  { to: '/student/cleaning', label: 'Cleaning', icon: cleaning },
+  { to: '/student/laundry', label: 'Laundry', icon: laundry },
+  { to: '/student/maintenance', label: 'Maintenance', icon: maintain },
+  { to: '/student/messages', label: 'Messages', icon: message },
+  { to: '/student/settings', label: 'Settings', icon: setting },
 ];
 
 const statusBadge = { pending:'badge-slate', assigned:'badge-blue', in_progress:'badge-orange', completed:'badge-green', cancelled:'badge-red' };
