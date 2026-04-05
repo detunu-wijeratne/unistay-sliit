@@ -5,6 +5,7 @@ import DashboardLayout from 'components/layout/DashboardLayout/DashboardLayout';
 import { navItems } from '../mealNav';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import mealImage from 'assets/meal5.jpg';
 
 const initialOrders = [
   { id: '#ORD-9921', student: 'Kamal Silva', item: 'Chicken Fried Rice', status: 'new' },
@@ -30,6 +31,12 @@ export default function MealDashboard() {
 
   return (
     <DashboardLayout navItems={navItems} accentColor="orange">
+      <div
+        className="meal-dashboard-page"
+        style={{
+          backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url(${mealImage})`,
+        }}
+      >
       {/* Header */}
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-2xl font-extrabold text-slate-900">Today's Overview</h1>
@@ -148,6 +155,7 @@ export default function MealDashboard() {
             </tbody>
           </table>
         </div>
+      </div>
       </div>
     </DashboardLayout>
   );

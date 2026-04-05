@@ -3,3 +3,12 @@
 .chat-bubble-received { animation: slideInLeft 0.2s ease both; }
 @keyframes slideInRight { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes slideInLeft  { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+.meal-messages-page {
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+	border-radius: 20px;
+	padding: 24px;
+	position: relative;
+}

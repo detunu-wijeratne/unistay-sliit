@@ -6,6 +6,7 @@ import { navItems } from '../mealNav';
 import { useNavigate } from 'react-router-dom';
 import { mealAPI } from 'services/api';
 import toast from 'react-hot-toast';
+import mealImage from 'assets/meal4.jpg';
 
 const foodImages = [
   'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400',
@@ -88,6 +89,12 @@ export default function MealMenu() {
 
   return (
     <DashboardLayout navItems={navItems} accentColor="orange">
+      <div
+        className="meal-menu-page"
+        style={{
+          backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url(${mealImage})`,
+        }}
+      >
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-extrabold text-slate-900">Menu Management</h1>
         <button onClick={() => navigate('/meal/add-item')} className="px-5 py-2.5 text-white rounded-xl font-bold shadow-lg flex items-center gap-2 transition hover:opacity-90"
@@ -202,6 +209,7 @@ export default function MealMenu() {
           </div>
         </>
       )}
+      </div>
     </DashboardLayout>
   );
 }
