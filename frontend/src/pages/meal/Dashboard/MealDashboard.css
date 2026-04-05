@@ -3,3 +3,12 @@
 .stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -8px rgba(0,0,0,0.12); }
 .live-dot { animation: ping 1.5s ease-in-out infinite; }
 @keyframes ping { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.5; } }
+
+.meal-dashboard-page {
+	position: relative;
+	border-radius: 20px;
+	padding: 24px;
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+}

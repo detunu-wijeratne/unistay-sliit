@@ -4,3 +4,12 @@
 .order-row.ready { border-left: 4px solid #22c55e; }
 .kitchen-btn { transition: transform 0.1s ease; }
 .kitchen-btn:active { transform: scale(0.95); }
+
+.meal-orders-page {
+	position: relative;
+	border-radius: 20px;
+	padding: 24px;
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+}

@@ -6,6 +6,7 @@ import { navItems } from '../mealNav';
 import { useAuth } from 'context/AuthContext';
 import { userAPI } from 'services/api';
 import toast from 'react-hot-toast';
+import mealImage from 'assets/meal5.jpg';
 
 const tabs = [
   { id: 'profile',       label: 'Business Profile', icon: User },
@@ -54,6 +55,12 @@ export default function MealSettings() {
 
   return (
     <DashboardLayout navItems={navItems} accentColor="orange">
+      <div
+        className="meal-settings-page"
+        style={{
+          backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url(${mealImage})`,
+        }}
+      >
       <h1 className="text-3xl font-extrabold text-slate-900 mb-8">Account Settings</h1>
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
 
@@ -203,6 +210,7 @@ export default function MealSettings() {
             </div>
           )}
         </div>
+      </div>
       </div>
     </DashboardLayout>
   );

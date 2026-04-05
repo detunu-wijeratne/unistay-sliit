@@ -3,3 +3,12 @@
 .tag-toggle { transition: all 0.15s ease; }
 .tag-toggle.active { transform: translateY(-1px); }
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+.meal-add-item-page {
+  position: relative;
+  border-radius: 20px;
+  padding: 24px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
