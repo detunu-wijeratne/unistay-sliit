@@ -142,6 +142,7 @@ export default function FacilitySettings() {
   const { user, login } = useAuth();
   const [activeTab,     setActiveTab]    = useState('profile');
   const [editing,       setEditing]      = useState(false);
+  // FIX 1: Initialize avatarBase64 from user context and keep it synced
   const [avatarBase64,  setAvatarBase64] = useState(user?.avatar || '');
   const [staff,         setStaff]        = useState([]);
   const [showAddForm,   setShowAddForm]  = useState(false);
@@ -153,10 +154,34 @@ export default function FacilitySettings() {
   const [notifs, setNotifs] = useState({ email: true, sms: true, urgentJobs: true, staffUpdates: true, reports: false });
   const [deleteConfirm, setDeleteConfirm] = useState('');
 
+  // FIX 2: Sync avatarBase64 whenever user context updates (e.g. after save + refresh)
+  useEffect(() => {
+    setAvatarBase64(user?.avatar || '');
+  }, [user?.avatar]);
+
+  // FIX 3: Initialize phone and services from user context so they persist after refresh
   const profile = useFormValidation(
-    { firstName: user?.firstName || '', lastName: user?.lastName || '', businessName: user?.businessName || '', phone: '', services: 'Maintenance, Cleaning, Laundry' },
+    {
+      firstName:    user?.firstName    || '',
+      lastName:     user?.lastName     || '',
+      businessName: user?.businessName || '',
+      phone:        user?.phone        || '',
+      services:     user?.services     || 'Maintenance, Cleaning, Laundry',
+    },
     PROFILE_RULES
   );
+
+  // FIX 4: Re-sync profile form values when user context updates (after save)
+  useEffect(() => {
+    profile.reset({
+      firstName:    user?.firstName    || '',
+      lastName:     user?.lastName     || '',
+      businessName: user?.businessName || '',
+      phone:        user?.phone        || '',
+      services:     user?.services     || 'Maintenance, Cleaning, Laundry',
+    });
+  }, [user]);
+
   const staffFormHook = useFormValidation(EMPTY_FORM, STAFF_RULES);
 
   const [pwValues,  setPwValues]  = useState({ current:'', new:'', confirm:'' });
@@ -208,6 +233,7 @@ export default function FacilitySettings() {
     try {
       const payload = { ...profile.values, ...(avatarBase64 ? { avatar: avatarBase64 } : {}) };
       const r = await userAPI.updateProfile(payload);
+      // FIX 5: login() updates context + localStorage so refresh will read correct values
       login(r.data.data, localStorage.getItem('unistay_token'));
       toast.success('Profile updated!');
       setEditing(false);
@@ -326,8 +352,8 @@ export default function FacilitySettings() {
               {!editing ? (
                 <div className="flex gap-8">
                   <label className="relative cursor-pointer group flex-shrink-0">
-                    {avatarBase64 || user?.avatar ? (
-                      <img src={avatarBase64 || user?.avatar} className="w-28 h-28 rounded-full object-cover border-4 border-white shadow-md" alt="avatar"/>
+                    {avatarBase64 ? (
+                      <img src={avatarBase64} className="w-28 h-28 rounded-full object-cover border-4 border-white shadow-md" alt="avatar"/>
                     ) : (
                       <div className="w-28 h-28 rounded-full flex items-center justify-center text-white text-4xl border-4 border-white shadow-md" style={accentStyle}>🔧</div>
                     )}
@@ -342,8 +368,9 @@ export default function FacilitySettings() {
                       { label:'Last Name',   value: user?.lastName },
                       { label:'Company',     value: user?.businessName || profile.values.businessName || 'CleanPro Services' },
                       { label:'Email',       value: user?.email },
-                      { label:'Phone',       value: profile.values.phone || '+94 77 000 0000' },
-                      { label:'Services',    value: profile.values.services },
+                      // FIX 6: Show persisted phone from user context first, fall back to form value
+                      { label:'Phone',       value: user?.phone || profile.values.phone || '+94 77 000 0000' },
+                      { label:'Services',    value: user?.services || profile.values.services },
                     ].map(f => (
                       <div key={f.label}>
                         <label className="block text-xs font-bold text-slate-400 uppercase mb-1">{f.label}</label>
