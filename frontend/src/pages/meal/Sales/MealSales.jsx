@@ -149,6 +149,7 @@ function PDFTemplate({ printRef }) {
   const BAR_W     = 56;
   const GAP        = 46;
   const X_START   = 50;
+  const PAGE_HEIGHT_PX = Math.round((794 * 297) / 210);
 
   return (
     <div
@@ -216,112 +217,115 @@ function PDFTemplate({ printRef }) {
 
       {/* ── Body ── */}
       <div style={{ padding: '24px 32px 32px' }}>
-
-        {/* SUMMARY */}
-        <SectionTitle>SUMMARY</SectionTitle>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 0 }}>
-          {[
-            { label: 'Completed',       value: '0',       color: '#1d9e75' },
-            { label: 'Pending',         value: '0',       color: '#378add' },
-            { label: 'In Progress',     value: '2',       color: '#f97316' },
-            { label: 'Completion Rate', value: '0%',      color: '#1d9e75' },
-          ].map((k, i) => (
-            <div key={i} style={{
-              border: '1px solid #e2e8f0', borderRadius: 10, padding: '14px 16px',
-              textAlign: 'center', background: '#fff',
-            }}>
-              <div style={{
-                height: 3, borderRadius: 2, background: k.color,
-                marginBottom: 10, marginLeft: -16, marginRight: -16, marginTop: -14,
-                borderTopLeftRadius: 10, borderTopRightRadius: 10,
-              }} />
-              <div style={{ fontSize: 28, fontWeight: 700, color: k.color, lineHeight: 1 }}>{k.value}</div>
-              <div style={{ fontSize: 11, color: '#64748b', marginTop: 5 }}>{k.label}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* MENU BREAKDOWN */}
-        <SectionTitle mt={24}>MENU BREAKDOWN</SectionTitle>
-        <div style={{ border: '1px solid #e2e8f0', borderRadius: 10, padding: '16px 20px', background: '#fff' }}>
-          {topItems.map((item, i) => (
-            <div key={i} style={{
-              display: 'flex', alignItems: 'center', gap: 12,
-              marginBottom: i < topItems.length - 1 ? 12 : 0,
-            }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#1e293b', width: 110, flexShrink: 0 }}>
-                {item.name}
-              </span>
-              <div style={{ flex: 1, background: '#f1f5f9', borderRadius: 4, height: 8, overflow: 'hidden' }}>
-                <div style={{ width: `${item.pct}%`, height: '100%', background: item.hex, borderRadius: 4 }} />
+        <div style={{ minHeight: PAGE_HEIGHT_PX - 56 }}>
+          {/* SUMMARY */}
+          <SectionTitle>SUMMARY</SectionTitle>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 0 }}>
+            {[
+              { label: 'Completed', value: '0', color: '#1d9e75' },
+              { label: 'Pending', value: '0', color: '#378add' },
+              { label: 'In Progress', value: '2', color: '#f97316' },
+              { label: 'Completion Rate', value: '0%', color: '#1d9e75' },
+            ].map((k, i) => (
+              <div key={i} style={{
+                border: '1px solid #e2e8f0', borderRadius: 10, padding: '14px 16px',
+                textAlign: 'center', background: '#fff',
+              }}>
+                <div style={{
+                  height: 3, borderRadius: 2, background: k.color,
+                  marginBottom: 10, marginLeft: -16, marginRight: -16, marginTop: -14,
+                  borderTopLeftRadius: 10, borderTopRightRadius: 10,
+                }} />
+                <div style={{ fontSize: 28, fontWeight: 700, color: k.color, lineHeight: 1 }}>{k.value}</div>
+                <div style={{ fontSize: 11, color: '#64748b', marginTop: 5 }}>{k.label}</div>
               </div>
-              <span style={{ fontSize: 11, color: '#64748b', width: 100, textAlign: 'right', fontFamily: 'monospace' }}>
-                {item.sold} sold · {item.pct}%
-              </span>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
 
-        {/* SALES BY DAY */}
-        <SectionTitle mt={24}>SALES BY DAY</SectionTitle>
-        <div style={{ border: '1px solid #e2e8f0', borderRadius: 10, padding: '16px 20px', background: '#fff' }}>
-          <svg width={CHART_W} height={CHART_H + 30} style={{ display: 'block' }}>
-            {/* Grid lines */}
-            {[0, 0.25, 0.5, 0.75, 1].map((frac, i) => {
-              const y = BAR_AREA_H - frac * BAR_AREA_H + 10;
-              const label = Math.round(frac * maxAmount / 1000) + 'k';
-              return (
-                <g key={i}>
-                  <line x1={X_START} y1={y} x2={CHART_W} y2={y} stroke="#e2e8f0" strokeWidth="0.8" />
-                  <text x={X_START - 4} y={y + 4} fontSize="9" fill="#94a3b8" textAnchor="end">{label}</text>
-                </g>
-              );
-            })}
-            {/* X-axis */}
-            <line x1={X_START} y1={BAR_AREA_H + 10} x2={CHART_W} y2={BAR_AREA_H + 10} stroke="#cbd5e1" strokeWidth="1" />
-            {/* Bars */}
-            {weeklyData.map((d, i) => {
-              const x    = X_START + 10 + i * (BAR_W + GAP);
-              const barH = Math.round((d.amount / maxAmount) * BAR_AREA_H);
-              const y    = BAR_AREA_H + 10 - barH;
-              return (
-                <g key={i}>
-                  <rect x={x} y={y} width={BAR_W} height={barH} rx="4" fill="#1d9e75" />
-                  <text x={x + BAR_W / 2} y={BAR_AREA_H + 24} fontSize="10" fill="#64748b" textAnchor="middle">{d.day}</text>
-                  <text x={x + BAR_W / 2} y={y - 5} fontSize="9" fill="#0f6e56" textAnchor="middle">
-                    {(d.amount / 1000).toFixed(0)}k
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </div>
+          {/* MENU BREAKDOWN */}
+          <SectionTitle mt={24}>MENU BREAKDOWN</SectionTitle>
+          <div style={{ border: '1px solid #e2e8f0', borderRadius: 10, padding: '16px 20px', background: '#fff' }}>
+            {topItems.map((item, i) => (
+              <div key={i} style={{
+                display: 'flex', alignItems: 'center', gap: 12,
+                marginBottom: i < topItems.length - 1 ? 12 : 0,
+              }}>
+                <span style={{ fontSize: 13, fontWeight: 600, color: '#1e293b', width: 110, flexShrink: 0 }}>
+                  {item.name}
+                </span>
+                <div style={{ flex: 1, background: '#f1f5f9', borderRadius: 4, height: 8, overflow: 'hidden' }}>
+                  <div style={{ width: `${item.pct}%`, height: '100%', background: item.hex, borderRadius: 4 }} />
+                </div>
+                <span style={{ fontSize: 11, color: '#64748b', width: 100, textAlign: 'right', fontFamily: 'monospace' }}>
+                  {item.sold} sold · {item.pct}%
+                </span>
+              </div>
+            ))}
+          </div>
 
-        {/* BY STATUS */}
-        <SectionTitle mt={24}>BY STATUS</SectionTitle>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 10 }}>
-          {[
-            { label: 'PENDING',     value: 0, color: '#378add' },
-            { label: 'ASSIGNED',    value: 1, color: '#a855f7' },
-            { label: 'IN PROGRESS', value: 1, color: '#f97316' },
-            { label: 'COMPLETED',   value: 0, color: '#1d9e75' },
-            { label: 'CANCELLED',   value: 0, color: '#ef4444' },
-          ].map((s, i) => (
-            <div key={i} style={{
-              border: '1px solid #e2e8f0', borderRadius: 10,
-              textAlign: 'center', padding: '12px 8px', background: '#fff',
-            }}>
-              <div style={{
-                height: 3, borderRadius: 2, background: s.color,
-                marginBottom: 10, marginLeft: -8, marginRight: -8, marginTop: -12,
-                borderTopLeftRadius: 10, borderTopRightRadius: 10,
-              }} />
-              <div style={{ fontSize: 26, fontWeight: 700, color: s.color, lineHeight: 1 }}>{s.value}</div>
-              <div style={{ fontSize: 10, color: '#64748b', marginTop: 5, letterSpacing: 0.3 }}>{s.label}</div>
-            </div>
-          ))}
-        </div>
+          {/* SALES BY DAY */}
+          <SectionTitle mt={24}>SALES BY DAY</SectionTitle>
+          <div style={{ border: '1px solid #e2e8f0', borderRadius: 10, padding: '16px 20px', background: '#fff' }}>
+            <svg width={CHART_W} height={CHART_H + 30} style={{ display: 'block' }}>
+              {/* Grid lines */}
+              {[0, 0.25, 0.5, 0.75, 1].map((frac, i) => {
+                const y = BAR_AREA_H - frac * BAR_AREA_H + 10;
+                const label = Math.round(frac * maxAmount / 1000) + 'k';
+                return (
+                  <g key={i}>
+                    <line x1={X_START} y1={y} x2={CHART_W} y2={y} stroke="#e2e8f0" strokeWidth="0.8" />
+                    <text x={X_START - 4} y={y + 4} fontSize="9" fill="#94a3b8" textAnchor="end">{label}</text>
+                  </g>
+                );
+              })}
+              {/* X-axis */}
+              <line x1={X_START} y1={BAR_AREA_H + 10} x2={CHART_W} y2={BAR_AREA_H + 10} stroke="#cbd5e1" strokeWidth="1" />
+              {/* Bars */}
+              {weeklyData.map((d, i) => {
+                const x = X_START + 10 + i * (BAR_W + GAP);
+                const barH = Math.round((d.amount / maxAmount) * BAR_AREA_H);
+                const y = BAR_AREA_H + 10 - barH;
+                return (
+                  <g key={i}>
+                    <rect x={x} y={y} width={BAR_W} height={barH} rx="4" fill="#1d9e75" />
+                    <text x={x + BAR_W / 2} y={BAR_AREA_H + 24} fontSize="10" fill="#64748b" textAnchor="middle">{d.day}</text>
+                    <text x={x + BAR_W / 2} y={y - 5} fontSize="9" fill="#0f6e56" textAnchor="middle">
+                      {(d.amount / 1000).toFixed(0)}k
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
 
+          {/* BY STATUS */}
+          <SectionTitle mt={24}>BY STATUS</SectionTitle>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 10 }}>
+            {[
+              { label: 'PENDING', value: 0, color: '#378add' },
+              { label: 'ASSIGNED', value: 1, color: '#a855f7' },
+              { label: 'IN PROGRESS', value: 1, color: '#f97316' },
+              { label: 'COMPLETED', value: 0, color: '#1d9e75' },
+              { label: 'CANCELLED', value: 0, color: '#ef4444' },
+            ].map((s, i) => (
+              <div key={i} style={{
+                border: '1px solid #e2e8f0', borderRadius: 10,
+                textAlign: 'center', padding: '12px 8px', background: '#fff',
+              }}>
+                <div style={{
+                  height: 3, borderRadius: 2, background: s.color,
+                  marginBottom: 10, marginLeft: -8, marginRight: -8, marginTop: -12,
+                  borderTopLeftRadius: 10, borderTopRightRadius: 10,
+                }} />
+                <div style={{ fontSize: 26, fontWeight: 700, color: s.color, lineHeight: 1 }}>{s.value}</div>
+                <div style={{ fontSize: 10, color: '#64748b', marginTop: 5, letterSpacing: 0.3 }}>{s.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ padding: '0 32px 32px' }}>
         {/* ITEM TABLE */}
         <SectionTitle mt={24}>ITEM DETAILS</SectionTitle>
         <div style={{ border: '1px solid #e2e8f0', borderRadius: 10, overflow: 'hidden' }}>
@@ -359,7 +363,6 @@ function PDFTemplate({ printRef }) {
             </tbody>
           </table>
         </div>
-
       </div>{/* /pdf-body */}
     </div>
   );
