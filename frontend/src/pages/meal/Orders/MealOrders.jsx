@@ -5,6 +5,7 @@ import DashboardLayout from 'components/layout/DashboardLayout/DashboardLayout';
 import { navItems } from '../mealNav';
 import { mealAPI } from 'services/api';
 import toast from 'react-hot-toast';
+import meal1Image from 'assets/meal1.jpg';
 
 const statusStyles = {
   pending:   { badge: 'bg-yellow-100 text-yellow-700', row: 'bg-yellow-50/40' },
@@ -52,6 +53,12 @@ export default function MealOrders() {
 
   return (
     <DashboardLayout navItems={navItems} accentColor="orange">
+      <div
+        className="meal-orders-page"
+        style={{
+          backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.4)), url(${meal1Image})`,
+        }}
+      >
       <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-8 flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-red-100 rounded-full text-red-600"><AlarmClock className="w-5 h-5" /></div>
@@ -128,6 +135,7 @@ export default function MealOrders() {
           )}
           {!loading && visible.length === 0 && <p className="text-center py-12 text-slate-400 font-semibold">No orders to show</p>}
         </div>
+      </div>
       </div>
     </DashboardLayout>
   );
