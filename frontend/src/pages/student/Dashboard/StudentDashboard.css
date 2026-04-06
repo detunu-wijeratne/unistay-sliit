@@ -6,7 +6,7 @@
   padding: 24px;
   background:
     linear-gradient(135deg, rgba(186, 230, 253, 0.45) 0%, rgba(241, 245, 249, 0.4) 100%),
-    url('C:\\GitHub\\unistay-sliit\\frontend\\src\\assets\\student_Dashboard_Image.jpg');
+    url('../../../assets/student_Dashboard_Image.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
