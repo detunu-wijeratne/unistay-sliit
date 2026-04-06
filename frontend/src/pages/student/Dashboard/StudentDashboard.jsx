@@ -44,6 +44,16 @@ export default function StudentDashboard() {
   return (
     <DashboardLayout navItems={navItems} accentColor="blue">
        <div className="student-dashboard-bg">
+
+        <video
+          className="dashboard-video-bg"
+          autoPlay
+          loop
+          muted
+          playsInline
+    >
+      <source src={require('frontend/src/assets/landlord-house-key.mp4')} type="video/mp4" />
+    </video>
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
         {stats.map(s => (
