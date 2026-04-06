@@ -6,7 +6,7 @@ import { navItems } from '../mealNav';
 import { useNavigate } from 'react-router-dom';
 import { mealAPI } from 'services/api';
 import toast from 'react-hot-toast';
-import meal2Image from 'assets/meal4.jpg';
+import meal2Image from 'assets/meal5.jpg';
 
 // Map category display values to what the model enum expects (lowercase)
 const CATEGORY_MAP = {
@@ -74,12 +74,12 @@ export default function MealAddItem() {
       <div
         className="meal-add-item-page"
         style={{
-          backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3)), url(${meal2Image})`,
+          backgroundImage: ` url(${meal2Image})`,
         }}
       >
       <div className="mb-8">
-        <h1 className="text-3xl font-extrabold text-slate-900">Add Menu Item</h1>
-        <p className="text-slate-500 mt-1">Add a new dish to your daily menu.</p>
+        <h1 className="text-3xl font-extrabold text-white">Add Menu Item</h1>
+        <p className="text-white mt-1">Add a new dish to your daily menu.</p>
       </div>
 
       <div className="max-w-2xl">

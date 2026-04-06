@@ -34,12 +34,12 @@ export default function MealDashboard() {
       <div
         className="meal-dashboard-page"
         style={{
-          backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url(${mealImage})`,
+          backgroundImage: `url(${mealImage})`,
         }}
       >
       {/* Header */}
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-2xl font-extrabold text-slate-900">Today's Overview</h1>
+        <h1 className="text-2xl font-extrabold text-white">Today's Overview</h1>
         <button onClick={() => { setKitchenOpen(k => !k); toast.success(kitchenOpen ? 'Kitchen closed' : 'Kitchen is open!'); }}
           className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 transition ${kitchenOpen ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}>
           <span className={`w-2 h-2 rounded-full ${kitchenOpen ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} />

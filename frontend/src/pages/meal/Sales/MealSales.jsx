@@ -4,7 +4,7 @@ import { DollarSign, ShoppingBag, Star, Users, TrendingUp, Download, Loader2 } f
 import DashboardLayout from 'components/layout/DashboardLayout/DashboardLayout';
 import { navItems } from '../mealNav';
 import toast from 'react-hot-toast';
-import meal1 from 'assets/meal4.jpg';
+import meal1 from 'assets/meal5.jpg';
 import logo from 'assets/logo.png';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
@@ -416,14 +416,14 @@ export default function MealSales() {
         className="meal-sales-page"
         style={{
           backgroundImage:
-            `linear-gradient(rgba(255,255,255,0.5),rgba(255,255,255,0.5)),url(${meal1})`,
+            `url(${meal1})`,
         }}
       >
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold text-slate-900">Performance Report</h1>
-            <p className="text-slate-500 mt-1">Sales insights and menu analytics.</p>
+            <h1 className="text-3xl font-extrabold text-white">Performance Report</h1>
+            <p className="text-white mt-1">Sales insights and menu analytics.</p>
           </div>
           <button
             onClick={handleDownload}
