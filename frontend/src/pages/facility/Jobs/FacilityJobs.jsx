@@ -58,7 +58,7 @@ export default function FacilityJobs() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900">Daily Schedule</h1>
-          <p className="text-slate-500 mt-1">Assign and track service requests.</p>
+          <p className="text-slate-900 mt-1">Assign and track service requests.</p>
         </div>
         <div className="flex items-center gap-2 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
           <button onClick={goBack} className="p-2 hover:bg-slate-50 rounded-lg"><ChevronLeft className="w-5 h-5 text-slate-500"/></button>
