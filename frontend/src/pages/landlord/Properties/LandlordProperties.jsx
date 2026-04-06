@@ -99,8 +99,11 @@ export default function LandlordProperties() {
                     <Eye className="w-3.5 h-3.5" /> View
                   </button>
 
-                  <button className="flex-1 py-2 bg-white border border-slate-200 text-blue-600 rounded-lg text-xs font-bold hover:bg-blue-50 flex items-center justify-center gap-1">
-                    <Edit3 className="w-3.5 h-3.5" /> Edit
+                  <button
+                    onClick={() => navigate(`/landlord/properties/${p._id}/edit`)}
+                    className="flex-1 py-2 bg-white border border-slate-200 text-blue-600 rounded-lg text-xs font-bold hover:bg-blue-50 flex items-center justify-center gap-1"
+                  >
+                  <Edit3 className="w-3.5 h-3.5" /> Edit
                   </button>
 
                   <button
