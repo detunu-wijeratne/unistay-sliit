@@ -418,7 +418,7 @@ export default function FacilityReports() {
       <div className="flex justify-between items-center mb-8">
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900">Performance Report</h1>
-          <p className="text-slate-500 mt-1">Service analytics for all requests.</p>
+          <p className="text-slate-900 mt-1">Service analytics for all requests.</p>
         </div>
         <button
           onClick={handleDownload}

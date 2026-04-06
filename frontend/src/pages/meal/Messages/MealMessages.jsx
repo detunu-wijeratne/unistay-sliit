@@ -5,7 +5,7 @@ import DashboardLayout from 'components/layout/DashboardLayout/DashboardLayout';
 import { useAuth } from 'context/AuthContext';
 import { messageAPI, userAPI } from 'services/api';
 import toast from 'react-hot-toast';
-import mealImage from 'assets/meal4.jpg';
+import mealImage from 'assets/meal5.jpg';
 
 import { navItems } from '../mealNav';
 
@@ -100,7 +100,7 @@ export default function MealMessages() {
       <div
         className="meal-messages-page"
         style={{
-          backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.4)), url(${mealImage})`,
+          backgroundImage: ` url(${mealImage})`,
         }}
       >
       <div className="flex gap-6 h-[calc(100vh-10rem)]">

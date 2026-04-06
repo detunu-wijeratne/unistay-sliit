@@ -56,7 +56,7 @@ export default function LandlordRequests() {
             </div>
             Service Requests
           </h1>
-          <p className="text-slate-500 mt-2 ml-1">
+          <p className="text-black-500 mt-2 ml-1">
             View maintenance and repair requests from your tenants.
           </p>
         </div>

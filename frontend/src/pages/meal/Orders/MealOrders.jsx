@@ -5,7 +5,7 @@ import DashboardLayout from 'components/layout/DashboardLayout/DashboardLayout';
 import { navItems } from '../mealNav';
 import { mealAPI } from 'services/api';
 import toast from 'react-hot-toast';
-import meal1Image from 'assets/meal1.jpg';
+import meal1Image from 'assets/meal5.jpg';
 
 const statusStyles = {
   pending:   { badge: 'bg-yellow-100 text-yellow-700', row: 'bg-yellow-50/40' },
@@ -56,7 +56,7 @@ export default function MealOrders() {
       <div
         className="meal-orders-page"
         style={{
-          backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.4)), url(${meal1Image})`,
+          backgroundImage: ` url(${meal1Image})`,
         }}
       >
       <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-8 flex items-center justify-between shadow-sm">
@@ -71,7 +71,7 @@ export default function MealOrders() {
       </div>
 
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-extrabold text-slate-900">Incoming Requests</h1>
+        <h1 className="text-2xl font-extrabold text-white">Incoming Requests</h1>
         <div className="flex gap-2">
           {['active', 'history'].map(t => (
             <button key={t} onClick={() => setTab(t)} className={`px-4 py-2 text-xs font-bold rounded-lg capitalize transition ${tab === t ? 'text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}

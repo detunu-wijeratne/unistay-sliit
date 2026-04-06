@@ -58,10 +58,10 @@ export default function MealSettings() {
       <div
         className="meal-settings-page"
         style={{
-          backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url(${mealImage})`,
+          backgroundImage: ` url(${mealImage})`,
         }}
       >
-      <h1 className="text-3xl font-extrabold text-slate-900 mb-8">Account Settings</h1>
+      <h1 className="text-3xl font-extrabold text-white mb-8">Account Settings</h1>
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
 
         {/* Tab sidebar */}

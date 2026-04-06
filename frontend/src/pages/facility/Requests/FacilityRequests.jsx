@@ -69,7 +69,7 @@ export default function FacilityRequests() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900">Incoming Requests</h1>
-          <p className="text-slate-500 mt-1">Manage, assign, and track service tickets.</p>
+          <p className="text-slate-900 mt-1">Manage, assign, and track service tickets.</p>
         </div>
         <div className="flex gap-2 bg-white/60 p-1.5 rounded-xl border border-slate-200">
           {['all', 'pending', 'in_progress', 'completed'].map(f => (

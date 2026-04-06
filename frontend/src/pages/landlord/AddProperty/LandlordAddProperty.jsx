@@ -1,9 +1,9 @@
 import './LandlordAddProperty.css';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ImagePlus, Check, X } from 'lucide-react';
 import DashboardLayout from 'components/layout/DashboardLayout/DashboardLayout';
 import { navItems } from '../landlordNav';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { propertyAPI } from 'services/api';
 import toast from 'react-hot-toast';
 
@@ -19,6 +19,8 @@ const fileToBase64 = (file) => new Promise((resolve, reject) => {
 
 export default function LandlordAddProperty() {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const isEditing = !!id;
   const [form, setForm] = useState({
     name: '',
     address: '',
@@ -32,6 +34,33 @@ export default function LandlordAddProperty() {
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [formErrors, setFormErrors] = useState({});
+
+  useEffect(() => {
+  if (!id) return;
+  propertyAPI.getOne(id)
+    .then(r => {
+      const p = r.data.data;
+      setForm({
+        name: p.title || '',
+        address: p.address || '',
+        distance: p.distanceToCampus || '',
+        rent: p.price || '',
+        maxOccupants: p.maxOccupants || '',
+        description: p.description || '',
+        propertyType: p.type === 'shared_house' ? 'house' : p.type || 'room',
+      });
+      setAmenities(p.amenities || []);
+
+      // Load existing images
+      const existingImages = (p.images || []).map(url => ({
+        preview: url,
+        base64: url,   // already a URL, send as-is to backend
+        existing: true // flag so you can tell these apart if needed
+      }));
+      setImages(existingImages);
+    })
+    .catch(() => toast.error('Failed to load property'));
+}, [id]);
 
   const DESC_MIN = 50;
   const DESC_MAX = 1000;
@@ -95,7 +124,7 @@ export default function LandlordAddProperty() {
 
     setLoading(true);
     try {
-      await propertyAPI.create({
+      const payload = {
         title: form.name,
         address: form.address,
         distanceToCampus: form.distance,
@@ -106,12 +135,18 @@ export default function LandlordAddProperty() {
         amenities,
         isAvailable: true,
         images: images.map(img => img.base64),
-      });
+      };
 
-      toast.success('Property published successfully!');
+      if (isEditing) {
+        await propertyAPI.update(id, payload);
+        toast.success('Property updated successfully!');
+      } else {
+        await propertyAPI.create(payload);
+        toast.success('Property published successfully!');
+      }
       navigate('/landlord/properties');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to publish property');
+      toast.error(err.response?.data?.message || `Failed to ${isEditing ? 'update' : 'publish'} property`);
     } finally {
       setLoading(false);
     }
@@ -125,7 +160,9 @@ export default function LandlordAddProperty() {
     <DashboardLayout navItems={navItems} accentColor="indigo">
       <div className="landlord-add-property-bg">
         <div className="mb-8">
-          <h1 className="text-3xl font-extrabold text-slate-900">Add New Property</h1>
+          <h1 className="text-3xl font-extrabold text-slate-900">
+  {isEditing ? 'Edit Property' : 'Add New Property'}
+</h1>
           <p className="text-black mt-1">Fill in the details to list your property for students.</p>
         </div>
 
@@ -373,13 +410,15 @@ export default function LandlordAddProperty() {
           {/* Actions */}
           <div className="flex gap-3">
             <button
-              type="submit"
-              disabled={loading}
-              className="px-8 py-3 text-white rounded-xl font-bold text-sm shadow-md disabled:opacity-60 transition"
-              style={{ background: 'linear-gradient(135deg, #4f46e5, #4338ca)' }}
-            >
-              {loading ? 'Publishing...' : 'Publish Property'}
-            </button>
+  type="submit"
+  disabled={loading}
+  className="px-8 py-3 text-white rounded-xl font-bold text-sm shadow-md disabled:opacity-60 transition"
+  style={{ background: 'linear-gradient(135deg, #4f46e5, #4338ca)' }}
+>
+  {loading 
+    ? (isEditing ? 'Saving...' : 'Publishing...') 
+    : (isEditing ? 'Save Changes' : 'Publish Property')}
+</button>
 
             <button
               type="button"

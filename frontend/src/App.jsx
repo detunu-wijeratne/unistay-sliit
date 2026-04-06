@@ -106,6 +106,7 @@ function AppRoutes() {
       <Route path="/landlord/requests"    element={<PrivateRoute roles={['landlord']}><LandlordRequests /></PrivateRoute>} />
       <Route path="/landlord/messages"    element={<PrivateRoute roles={['landlord']}><LandlordMessages /></PrivateRoute>} />
       <Route path="/landlord/settings"    element={<PrivateRoute roles={['landlord']}><LandlordSettings /></PrivateRoute>} />
+      <Route path="/landlord/properties/:id/edit" element={<PrivateRoute roles={['landlord']}><LandlordAddProperty /></PrivateRoute>} />
 
       {/* Meal Provider */}
       <Route path="/meal/dashboard" element={<PrivateRoute roles={['meal_provider']}><MealDashboard /></PrivateRoute>} />
