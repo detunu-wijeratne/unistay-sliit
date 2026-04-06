@@ -1,4 +1,17 @@
 /* Student dashboard */
+.student-dashboard-bg {
+  min-height: calc(100vh - 80px);
+  width: calc(100% + 48px);
+  margin: -24px;
+  padding: 24px;
+  background:
+    linear-gradient(135deg, rgba(186, 230, 253, 0.45) 0%, rgba(241, 245, 249, 0.4) 100%),
+    url('C:\\GitHub\\unistay-sliit\\frontend\\src\\assets\\student_Dashboard_Image.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
 .stat-card {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
