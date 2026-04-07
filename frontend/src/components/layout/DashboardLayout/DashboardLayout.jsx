@@ -66,7 +66,7 @@ export default function DashboardLayout({ children, navItems, accentColor = 'blu
             const isActive = pathname === to || pathname.startsWith(to + '/');
             return (
               <Link key={to} to={to}
-                className={`sidebar-link ${isActive ? `${colors.active} text-white` : `text-slate-500 ${colors.hover}`}`}
+                className={`sidebar-link ${isActive ? `${colors.active} text-white` : `text-black ${colors.hover} font-bold`}`}
                 style={isActive ? { boxShadow: '0 4px 12px rgba(0,0,0,0.15)' } : {}}>
                 {typeof Icon === 'string'
   ? <img src={Icon} alt={label} className="w-8 h-8 object-contain" />
