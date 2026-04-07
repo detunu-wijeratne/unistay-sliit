@@ -100,7 +100,19 @@ export default function StudentSettings() {
 
   return (
     <DashboardLayout navItems={navItems} accentColor="blue">
-      <h1 className="text-3xl font-extrabold text-slate-900 mb-8">Account Settings</h1>
+        <div className="student-dashboard-bg">
+
+        <video
+          className="dashboard-video-bg"
+          autoPlay
+          loop
+          muted
+          playsInline
+    >
+      <source src={require('assets/landlord-house-key.mp4')} type="video/mp4" />
+    </video>
+    <div className="dashboard-content">
+      <h1 className="text-3xl font-extrabold text-white mb-8">Account Settings</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* Tabs nav */}
@@ -258,6 +270,8 @@ export default function StudentSettings() {
             </div>
           )}
         </div>
+      </div>
+      </div>
       </div>
     </DashboardLayout>
   );

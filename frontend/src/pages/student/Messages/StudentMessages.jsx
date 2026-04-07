@@ -118,6 +118,18 @@ export default function StudentMessages() {
 
   return (
     <DashboardLayout navItems={navItems} accentColor="blue">
+        <div className="student-dashboard-bg">
+
+        <video
+          className="dashboard-video-bg"
+          autoPlay
+          loop
+          muted
+          playsInline
+    >
+      <source src={require('assets/landlord-house-key.mp4')} type="video/mp4" />
+    </video>
+    <div className="dashboard-content">
       <div className="flex gap-6 h-[calc(100vh-10rem)]">
 
         {/* Inbox list */}
@@ -258,6 +270,8 @@ export default function StudentMessages() {
             </>
           )}
         </div>
+      </div>
+      </div>
       </div>
     </DashboardLayout>
   );
