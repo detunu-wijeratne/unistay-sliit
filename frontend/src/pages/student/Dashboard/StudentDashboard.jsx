@@ -52,7 +52,7 @@ export default function StudentDashboard() {
           muted
           playsInline
     >
-      <source src={require('../../../assets/landlord-house-key.mp4')} type="video/mp4" />
+      <source src={require('assets/landlord-house-key.mp4')} type="video/mp4" />
     </video>
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
