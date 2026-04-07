@@ -54,6 +54,7 @@ export default function StudentDashboard() {
     >
       <source src={require('assets/landlord-house-key.mp4')} type="video/mp4" />
     </video>
+    <div className="dashboard-content">
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
         {stats.map(s => (
@@ -133,6 +134,7 @@ export default function StudentDashboard() {
             <a key={path} href={path} className={`${bg} font-bold py-4 rounded-2xl text-center text-sm transition`}>{label}</a>
           ))}
         </div>
+      </div>
       </div>
       </div>
     </DashboardLayout>

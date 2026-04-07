@@ -14,3 +14,40 @@
 .quantity-btn:active {
   transform: scale(0.9);
 }
+
+/* Student order meal dashboard */
+.student-dashboard-bg {
+  position: relative;
+  min-height: calc(100vh - 80px);
+  width: calc(100% + 48px);
+  margin: -24px;
+  padding: 24px;
+  overflow: hidden;
+}
+
+.dashboard-video-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+/* Overlay so cards stay readable over the video */
+.student-dashboard-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(186, 230, 253, 0.1) 0%, rgba(241, 245, 249, 0.1) 100%);
+  z-index: 1;
+}
+
+/* Push all content above the video and overlay */
+.dashboard-content {
+  position: relative;
+  z-index: 2;
+  padding: 24px;
+  margin: -24px;
+}

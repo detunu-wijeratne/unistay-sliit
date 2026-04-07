@@ -44,8 +44,20 @@ export default function StudentMeals() {
 
   return (
     <DashboardLayout navItems={navItems} accentColor="blue">
+      <div className="student-dashboard-bg">
+
+        <video
+          className="dashboard-video-bg"
+          autoPlay
+          loop
+          muted
+          playsInline
+    >
+      <source src={require('assets/landlord-house-key.mp4')} type="video/mp4" />
+    </video>
+    <div className="dashboard-content">
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-extrabold text-slate-900">Meal Orders</h2>
+        <h2 className="text-2xl font-extrabold text-white">Meal Orders</h2>
         <a href="/meals" className="px-5 py-2 btn-primary text-white rounded-lg font-bold text-sm">Browse Meal Plans</a>
       </div>
 
@@ -113,6 +125,8 @@ export default function StudentMeals() {
             </tbody>
           </table>
         )}
+      </div>
+      </div>
       </div>
     </DashboardLayout>
   );
