@@ -54,6 +54,17 @@ export default function StudentBooking() {
 
   return (
     <DashboardLayout navItems={navItems} accentColor="blue">
+        <div className="student-booking-bg">
+
+        <video
+          className="dashboard-video-bg"
+          autoPlay
+          loop
+          muted
+          playsInline
+    >
+      <source src={require('assets/landlord-house-key.mp4')} type="video/mp4" />
+    </video>
       <h2 className="text-2xl font-extrabold text-slate-900 mb-6">My Bookings</h2>
 
       {loading ? (
@@ -103,6 +114,7 @@ export default function StudentBooking() {
           </div>
         </>
       )}
+      </div>
     </DashboardLayout>
   );
 }
