@@ -27,7 +27,7 @@ const navItems = [
 
 const stats = [
   { label: 'Booking Status', value: 'Active', sub: 'Room 4B, Park Towers', color: 'text-green-600', bg: 'bg-green-50' },
-  { label: 'Rent Due', value: '$450', sub: 'Due in 12 days', color: 'text-blue-600', bg: 'bg-blue-50' },
+  { label: 'Rent Due', value: 'LKR 150,000', sub: 'Due in 17 days', color: 'text-blue-600', bg: 'bg-blue-50' },
   { label: 'Meal Orders', value: '3', sub: 'This week', color: 'text-orange-600', bg: 'bg-orange-50' },
   { label: 'Open Requests', value: '1', sub: 'Maintenance pending', color: 'text-red-600', bg: 'bg-red-50' },
 ];
@@ -78,22 +78,22 @@ export default function StudentDashboard() {
             <div className="flex-1">
               <div className="flex justify-between items-start">
                 <div>
-                  <h4 className="font-bold text-slate-900">Park Towers - Room 4B</h4>
+                  <h4 className="font-bold text-slate-900">Malabe - 3BR Fully furnished luxury Apartment</h4>
                   <p className="text-sm text-slate-500 mt-1">12 University Road, District</p>
                 </div>
                 <span className="badge badge-green">Active</span>
               </div>
               <div className="mt-4 grid grid-cols-3 gap-3 text-center">
                 <div className="bg-slate-50 rounded-xl p-2">
-                  <p className="text-lg font-extrabold text-slate-900">$450</p>
+                  <p className="text-lg font-extrabold text-slate-900">LKR 150,000</p>
                   <p className="text-xs text-slate-400">Monthly</p>
                 </div>
                 <div className="bg-slate-50 rounded-xl p-2">
-                  <p className="text-lg font-extrabold text-slate-900">1.2km</p>
+                  <p className="text-lg font-extrabold text-slate-900">1.1km</p>
                   <p className="text-xs text-slate-400">to Campus</p>
                 </div>
                 <div className="bg-slate-50 rounded-xl p-2">
-                  <p className="text-lg font-extrabold text-green-600">12d</p>
+                  <p className="text-lg font-extrabold text-green-600">17d</p>
                   <p className="text-xs text-slate-400">Rent Due</p>
                 </div>
               </div>
