@@ -128,32 +128,7 @@ export default function Login() {
                 </button>
               </form>
 
-              <div className="flex items-center gap-4 my-6">
-                <div className="h-px bg-slate-200 flex-1" />
-                <span className="text-xs font-bold text-slate-400 uppercase">Quick Access (Demo)</span>
-                <div className="h-px bg-slate-200 flex-1" />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 mb-6">
-                {[
-                  { label: '🎓 Student',       role: 'student',       bg: 'bg-blue-50 text-blue-700 border-blue-100 hover:bg-blue-100' },
-                  { label: '🏠 Landlord',      role: 'landlord',      bg: 'bg-indigo-50 text-indigo-700 border-indigo-100 hover:bg-indigo-100' },
-                  { label: '🍽️ Meal Provider', role: 'meal_provider', bg: 'bg-orange-50 text-orange-700 border-orange-100 hover:bg-orange-100' },
-                  { label: '🔧 Facility',      role: 'facility',      bg: 'bg-teal-50 text-teal-700 border-teal-100 hover:bg-teal-100' },
-                ].map(({ label, role, bg }) => (
-                  <button key={role} onClick={() => handleQuickLogin(role)}
-                    disabled={!!demoLoading}
-                    className={`flex items-center justify-center py-2.5 rounded-xl text-xs font-bold border transition disabled:opacity-60 ${bg}`}>
-                    {demoLoading === role ? 'Logging in...' : label}
-                  </button>
-                ))}
-              </div>
-
-              <p className="text-center text-[10px] text-slate-400 mb-4">
-                Demo uses real DB. Run <code className="bg-slate-100 px-1 rounded">npm run seed</code> in backend first.
-              </p>
-
-              <div className="text-center text-sm text-slate-500">
+              <div className="mt-8 text-center text-sm text-slate-500">
                 Don't have an account? <Link to="/register" className="text-blue-600 font-bold hover:underline">Register</Link>
               </div>
             </div>
