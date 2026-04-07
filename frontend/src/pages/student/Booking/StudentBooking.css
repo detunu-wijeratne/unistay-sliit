@@ -38,7 +38,7 @@
 }
 
 /* Overlay so cards stay readable over the video */
-.student-dashboard-bg::after {
+.student-booking-bg::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -51,5 +51,4 @@
   position: relative;
   z-index: 2;
   padding: 24px;
-  margin: -24px;
 }

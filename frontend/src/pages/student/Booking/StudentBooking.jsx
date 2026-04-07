@@ -65,7 +65,8 @@ export default function StudentBooking() {
     >
       <source src={require('assets/landlord-house-key.mp4')} type="video/mp4" />
     </video>
-      <h2 className="text-2xl font-extrabold text-slate-900 mb-6">My Bookings</h2>
+    <div className="dashboard-content">
+      <h2 className="text-2xl font-extrabold text-white mb-6">My Bookings</h2>
 
       {loading ? (
         <div className="glass-panel p-6 text-center text-slate-400">Loading bookings...</div>
@@ -114,6 +115,7 @@ export default function StudentBooking() {
           </div>
         </>
       )}
+      </div>
       </div>
     </DashboardLayout>
   );
