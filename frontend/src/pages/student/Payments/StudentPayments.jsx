@@ -113,10 +113,10 @@ export default function StudentPayments() {
           <div className="glass-panel p-6 border-l-4 border-l-blue-600">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-bold text-lg text-slate-800">Total Amount Due</h3>
-              <span className="badge badge-orange">Due Oct 25</span>
+              <span className="badge badge-orange">Due April 25</span>
             </div>
-            <div className="text-4xl font-extrabold text-slate-900 mb-1">LKR 35,000</div>
-            <p className="text-sm text-slate-500">Includes October Rent & Service Fee</p>
+            <div className="text-4xl font-extrabold text-slate-900 mb-1">LKR 150,000</div>
+            <p className="text-sm text-slate-500">Includes April Rent & Service Fee</p>
           </div>
 
           <div className="p-6 rounded-2xl text-white relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)' }}>
@@ -133,7 +133,7 @@ export default function StudentPayments() {
               </div>
             </div>
             <div className="flex justify-between items-end relative z-10">
-              <div><p className="text-xs text-slate-400 uppercase tracking-widest mb-1">Account Name</p><p className="font-bold">Maplewood Residences</p></div>
+              <div><p className="text-xs text-slate-400 uppercase tracking-widest mb-1">Account Name</p><p className="font-bold">Malabe - 3BR Fully furnished luxury Apartment </p></div>
               <div><p className="text-xs text-slate-400 uppercase tracking-widest mb-1">Branch</p><p className="font-bold">City Center</p></div>
             </div>
           </div>
@@ -144,7 +144,7 @@ export default function StudentPayments() {
               <div>
                 <label className="input-label">Payment Type</label>
                 <select className="input-field" value={paymentType} onChange={e => setPaymentType(e.target.value)}>
-                  <option>Monthly Rent (October)</option>
+                  <option>Monthly Rental</option>
                   <option>Service Fee</option>
                   <option>Meal Plan Renewal</option>
                 </select>
