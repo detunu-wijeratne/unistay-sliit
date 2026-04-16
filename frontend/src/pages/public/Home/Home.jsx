@@ -150,7 +150,7 @@ export default function Home() {
                 <h4 className="font-bold text-lg text-slate-900 mb-1">{m.title}</h4>
                 <p className="text-sm text-slate-500 mb-4">{m.desc}</p>
                 <div className="flex justify-between items-center">
-                  <span className="text-xl font-bold text-slate-900">${m.price}<span className="text-xs font-normal text-slate-400">/wk</span></span>
+                  <span className="text-xl font-bold text-slate-900">LKR {m.price}<span className="text-xs font-normal text-slate-400">/wk</span></span>
                   <Link to="/meals" className="px-4 py-2 bg-white text-blue-600 border border-blue-200 rounded-lg font-bold text-sm hover:bg-blue-50 transition">View Plan</Link>
                 </div>
               </div>
