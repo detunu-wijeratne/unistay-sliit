@@ -72,6 +72,7 @@ export default function StudentPayments() {
         description: paymentType,
         status: 'pending',
         slipImage: base64,
+        paidTo: "69c2a9da0251301578fafe37",
       });
       toast.success('Payment slip submitted for verification!');
       setFileName('');
