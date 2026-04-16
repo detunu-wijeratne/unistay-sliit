@@ -84,6 +84,7 @@ export const messageAPI = {
 export const paymentAPI = {
   getMy: () => api.get('/payments/my'),
   create: (data) => api.post('/payments', data),
+  updateStatus: (id, data) => api.put(`/payments/${id}/status`, data),
 };
 
 export const userAPI = {

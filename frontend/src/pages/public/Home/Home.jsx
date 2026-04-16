@@ -55,7 +55,7 @@ export default function Home() {
                 <div className="flex-1">
                   <h3 className="text-xl font-bold text-slate-900">Cozy Apartment</h3>
                   <div className="mt-1 flex items-baseline gap-1">
-                    <span className="text-2xl font-extrabold text-slate-900">$450</span>
+                    <span className="text-2xl font-extrabold text-slate-900">LKR 450</span>
                     <span className="text-sm font-medium text-slate-400">/ month</span>
                   </div>
                   <div className="flex items-center gap-2 mt-4 text-slate-500 text-sm font-medium">
@@ -118,7 +118,7 @@ export default function Home() {
               <div className="p-6">
                 <div className="flex justify-between items-center mb-1">
                   <h4 className="font-bold text-lg text-slate-900">{p.title}</h4>
-                  <div className="text-lg font-bold text-slate-900">${p.price}<span className="text-xs font-normal text-slate-400">/mo</span></div>
+                  <div className="text-lg font-bold text-slate-900">LKR {p.price}<span className="text-xs font-normal text-slate-400">/mo</span></div>
                 </div>
                 <div className="flex gap-4 text-xs font-medium text-slate-500 mb-5 mt-3">
                   <span className="flex items-center gap-1"><MapPin className="w-3 h-3 text-blue-500" /> {p.distance} from Campus</span>
