@@ -2,7 +2,7 @@ import './StudentPayments.css';
 import { useState, useEffect } from 'react';
 import { LayoutDashboard, BookOpen, Utensils, CreditCard, Sparkles, Shirt, Wrench, MessageSquare, Settings, Wallet, Clock, Check, X, Copy, UploadCloud, Filter } from 'lucide-react';
 import DashboardLayout from 'components/layout/DashboardLayout/DashboardLayout';
-import { paymentAPI } from 'services/api';
+import { paymentAPI, bookingAPI } from 'services/api'; // Ensure bookingAPI is imported
 import toast from 'react-hot-toast';
 
 import dash from 'assets/icons/pdash.png';
@@ -34,50 +34,73 @@ const statusIconBg = { completed: 'bg-green-100 text-green-600', pending: 'bg-or
 
 export default function StudentPayments() {
   const [history, setHistory] = useState([]);
-  const [paymentType, setPaymentType] = useState('Monthly Rent (October)');
+  const [activeBooking, setActiveBooking] = useState(null); 
+  const [paymentType, setPaymentType] = useState('Monthly Rental');
   const [fileName, setFileName] = useState('');
 
   useEffect(() => {
+    // Load payment history
     paymentAPI.getMy()
       .then(r => setHistory(r.data.data))
+      .catch(() => {});
+
+    // Load active approved booking to calculate dues
+    bookingAPI.getMy()
+      .then(r => {
+        // Find the first approved booking
+        const approved = r.data.data.find(b => b.status === 'approved');
+        if (approved) {
+          setActiveBooking(approved);
+        }
+      })
       .catch(() => {});
   }, []);
 
   const [slipFile, setSlipFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // Dynamic values based on active booking
+  const rentAmount = activeBooking ? activeBooking.property.price : 0;
+  const serviceFee = activeBooking ? 1500 : 0; 
+  const totalDue = rentAmount + serviceFee;
+
   const handleCopy = () => { navigator.clipboard.writeText('800123456789'); toast.success('Account number copied!'); };
+  
   const handleFileChange = (e) => {
     if (e.target.files[0]) {
       setFileName(e.target.files[0].name);
       setSlipFile(e.target.files[0]);
     }
   };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!slipFile) return toast.error('Please upload a bank slip');
+    if (!activeBooking) return toast.error('No approved booking found to pay for');
+
     setSubmitting(true);
     try {
-      // Convert to base64
       const base64 = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
         reader.onerror = reject;
         reader.readAsDataURL(slipFile);
       });
+
       await paymentAPI.create({
-        amount: 35000,
+        amount: totalDue,
         type: 'rent',
         method: 'bank_transfer',
         description: paymentType,
         status: 'pending',
         slipImage: base64,
-        paidTo: "69c2a9da0251301578fafe37",
+        paidTo: "69c2a9da0251301578fafe37", // Your specific Landlord ID
+        booking: activeBooking._id
       });
+
       toast.success('Payment slip submitted for verification!');
       setFileName('');
       setSlipFile(null);
-      // Refresh history
       const r = await paymentAPI.getMy();
       setHistory(r.data.data);
     } catch (err) {
@@ -114,10 +137,18 @@ export default function StudentPayments() {
           <div className="glass-panel p-6 border-l-4 border-l-blue-600">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-bold text-lg text-slate-800">Total Amount Due</h3>
-              <span className="badge badge-orange">Due April 25</span>
+              <span className={`badge ${totalDue > 0 ? 'badge-orange' : 'badge-green'}`}>
+                {totalDue > 0 ? 'Due Now' : 'Clear'}
+              </span>
             </div>
-            <div className="text-4xl font-extrabold text-slate-900 mb-1">LKR 150,000</div>
-            <p className="text-sm text-slate-500">Includes April Rent & Service Fee</p>
+            <div className="text-4xl font-extrabold text-slate-900 mb-1">
+              LKR {totalDue.toLocaleString()}
+            </div>
+            <p className="text-sm text-slate-500">
+              {activeBooking 
+                ? `Includes Rent for ${activeBooking.property.title} & Service Fee` 
+                : "No active approved bookings found"}
+            </p>
           </div>
 
           <div className="p-6 rounded-2xl text-white relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)' }}>
@@ -134,7 +165,10 @@ export default function StudentPayments() {
               </div>
             </div>
             <div className="flex justify-between items-end relative z-10">
-              <div><p className="text-xs text-slate-400 uppercase tracking-widest mb-1">Account Name</p><p className="font-bold">Malabe - 3BR Fully furnished luxury Apartment </p></div>
+              <div>
+                <p className="text-xs text-slate-400 uppercase tracking-widest mb-1">Account Name</p>
+                <p className="font-bold">{activeBooking ? activeBooking.property.title : 'No Active Residence'}</p>
+              </div>
               <div><p className="text-xs text-slate-400 uppercase tracking-widest mb-1">Branch</p><p className="font-bold">City Center</p></div>
             </div>
           </div>
@@ -158,7 +192,13 @@ export default function StudentPayments() {
                   {fileName ? <p className="text-sm font-bold text-blue-600">{fileName}</p> : <><p className="text-sm font-bold text-slate-700">Click or Drag slip here</p><p className="text-xs text-slate-400 mt-1">JPG, PNG or PDF (Max 5MB)</p></>}
                 </label>
               </div>
-              <button type="submit" className="w-full py-3 btn-primary text-white rounded-xl font-bold text-sm shadow-md">Submit Verification</button>
+              <button 
+                type="submit" 
+                disabled={submitting || totalDue === 0} 
+                className={`w-full py-3 btn-primary text-white rounded-xl font-bold text-sm shadow-md ${totalDue === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+              >
+                {submitting ? 'Submitting...' : 'Submit Verification'}
+              </button>
             </form>
           </div>
         </div>
