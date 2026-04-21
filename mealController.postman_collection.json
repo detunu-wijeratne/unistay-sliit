@@ -1,0 +1,376 @@
+{
+  "info": {
+    "_postman_id": "cf66e31a-c4b5-4d02-a093-2d793f2a4ff4",
+    "name": "UniStay - Meal Controller APIs",
+    "description": "Postman collection for backend/src/controllers/mealController.js APIs only.\n\nSetup notes:\n1. Run backend and ensure baseUrl is correct (default http://localhost:5000).\n2. Set bearer tokens in variables: studentToken and mealProviderToken.\n3. Set IDs after creating records: mealPlanId, mealOrderId, mealProviderId.\n4. Optional seed account for quick testing (from backend /api/seed): meal@demo.com / demo1234 and student@demo.com / demo1234.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "studentToken",
+      "value": "PASTE_STUDENT_JWT_TOKEN_HERE",
+      "type": "string"
+    },
+    {
+      "key": "mealProviderToken",
+      "value": "PASTE_MEAL_PROVIDER_JWT_TOKEN_HERE",
+      "type": "string"
+    },
+    {
+      "key": "mealPlanId",
+      "value": "PASTE_MEAL_PLAN_ID_HERE",
+      "type": "string"
+    },
+    {
+      "key": "mealOrderId",
+      "value": "PASTE_MEAL_ORDER_ID_HERE",
+      "type": "string"
+    },
+    {
+      "key": "mealProviderId",
+      "value": "PASTE_MEAL_PROVIDER_USER_ID_HERE",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Meal Plans",
+      "item": [
+        {
+          "name": "Get Meal Plans (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/meals/plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meals",
+                "plans"
+              ]
+            },
+            "description": "Public endpoint: Get all active meal plans."
+          }
+        },
+        {
+          "name": "Get My Meal Plans (Meal Provider)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mealProviderToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meals/plans/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meals",
+                "plans",
+                "my"
+              ]
+            },
+            "description": "Protected (role: meal_provider): Get plans created by logged-in provider."
+          }
+        },
+        {
+          "name": "Create Meal Plan (Meal Provider)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mealProviderToken}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Campus Budget Weekly Plan\",\n  \"description\": \"Affordable weekly meal plan for students\",\n  \"type\": \"weekly\",\n  \"price\": 6500,\n  \"image\": \"https://images.unsplash.com/photo-1546069901-ba9599a7e63c\",\n  \"mealsPerDay\": 3,\n  \"isActive\": true,\n  \"items\": [\n    {\n      \"name\": \"Egg Sandwich\",\n      \"description\": \"Whole wheat bread with egg filling\",\n      \"category\": \"breakfast\",\n      \"price\": 250,\n      \"isAvailable\": true,\n      \"calories\": 320,\n      \"isVegetarian\": false\n    },\n    {\n      \"name\": \"Chicken Rice Bowl\",\n      \"description\": \"Steamed rice with grilled chicken and veggies\",\n      \"category\": \"lunch\",\n      \"price\": 550,\n      \"isAvailable\": true,\n      \"calories\": 680,\n      \"isVegetarian\": false\n    },\n    {\n      \"name\": \"Fruit Yogurt Cup\",\n      \"description\": \"Mixed fruits with low-fat yogurt\",\n      \"category\": \"snack\",\n      \"price\": 220,\n      \"isAvailable\": true,\n      \"calories\": 190,\n      \"isVegetarian\": true\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/meals/plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meals",
+                "plans"
+              ]
+            },
+            "description": "Protected (role: meal_provider): Create a new meal plan."
+          }
+        },
+        {
+          "name": "Update Meal Plan (Meal Provider)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mealProviderToken}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Campus Budget Weekly Plan - Updated\",\n  \"description\": \"Updated plan with improved meal options\",\n  \"price\": 6900,\n  \"mealsPerDay\": 4,\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/meals/plans/{{mealPlanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meals",
+                "plans",
+                "{{mealPlanId}}"
+              ]
+            },
+            "description": "Protected (role: meal_provider): Update own meal plan by ID."
+          }
+        },
+        {
+          "name": "Delete Meal Plan (Meal Provider)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mealProviderToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meals/plans/{{mealPlanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meals",
+                "plans",
+                "{{mealPlanId}}"
+              ]
+            },
+            "description": "Protected (role: meal_provider): Delete own meal plan by ID."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Meal Comments",
+      "item": [
+        {
+          "name": "Add Comment To Meal Plan (Student)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mealPlan\": \"{{mealPlanId}}\",\n  \"comment\": \"Very tasty and fresh meals. Good value for students!\",\n  \"rating\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/meals/plans/{{mealPlanId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meals",
+                "plans",
+                "{{mealPlanId}}",
+                "comments"
+              ]
+            },
+            "description": "Protected (role: student): Add a comment/rating for a meal plan."
+          }
+        },
+        {
+          "name": "Get Meal Plan Comments (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/meals/plans/{{mealPlanId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meals",
+                "plans",
+                "{{mealPlanId}}",
+                "comments"
+              ]
+            },
+            "description": "Public endpoint: Get comments for a meal plan."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Meal Orders",
+      "item": [
+        {
+          "name": "Create Order (Student)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"{{mealProviderId}}\",\n  \"mealPlan\": \"{{mealPlanId}}\",\n  \"items\": [\n    {\n      \"mealItem\": \"Chicken Rice Bowl\",\n      \"quantity\": 2,\n      \"price\": 550\n    },\n    {\n      \"mealItem\": \"Fruit Yogurt Cup\",\n      \"quantity\": 1,\n      \"price\": 220\n    }\n  ],\n  \"totalAmount\": 1320,\n  \"deliveryAddress\": \"Room 12B, Maplewood Residence, 123 College Ave\",\n  \"scheduledFor\": \"2026-04-22T12:30:00.000Z\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/meals/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meals",
+                "orders"
+              ]
+            },
+            "description": "Protected (role: student): Create a new meal order."
+          }
+        },
+        {
+          "name": "Get My Orders (Student)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meals/orders/my",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meals",
+                "orders",
+                "my"
+              ]
+            },
+            "description": "Protected (role: student): Get logged-in student's orders."
+          }
+        },
+        {
+          "name": "Get Provider Orders (Meal Provider)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mealProviderToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/meals/orders/provider",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meals",
+                "orders",
+                "provider"
+              ]
+            },
+            "description": "Protected (role: meal_provider): Get provider's incoming orders."
+          }
+        },
+        {
+          "name": "Update Order Status (Meal Provider)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mealProviderToken}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ready\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/meals/orders/{{mealOrderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "meals",
+                "orders",
+                "{{mealOrderId}}",
+                "status"
+              ]
+            },
+            "description": "Protected (role: meal_provider): Update order status. Allowed status values: pending, preparing, ready, delivered, cancelled."
+          }
+        }
+      ]
+    }
+  ]
+}
